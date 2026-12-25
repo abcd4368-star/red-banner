@@ -1,0 +1,2149 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#111318" />
+  <title>厭世紅布條產生器｜台灣味梗圖・手機一鍵存圖</title>
+  <style>
+    :root {
+      --bg: #111318;
+      --card: #1a1d24;
+      --card-2: #232732;
+      --border: #2e3342;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #fbbf24;
+      --accent-dark: #d97706;
+      --danger: #ef4444;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .app-wrap {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 14px 14px 128px;
+    }
+
+    /* 1. 標題列 */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      border: 2px solid #fca5a5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 900;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35);
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+
+    .brand-text p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .btn-pure {
+      flex-shrink: 0;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-pure:active {
+      transform: scale(0.97);
+    }
+
+    /* 2. 最上方：隨機一句厭世金句 */
+    .random-hero-btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #facc15, #f59e0b);
+      color: #111318;
+      font-size: 16px;
+      font-weight: 900;
+      padding: 13px 16px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 18px rgba(250, 204, 21, 0.25);
+      transition: transform 0.1s ease;
+    }
+
+    .random-hero-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* 3. 預覽區 */
+    .preview-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      background: #0b0d11;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #262a36;
+    }
+
+    #previewCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 430px;
+      object-fit: contain;
+    }
+
+    #previewSaveOverlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      opacity: 0;
+      -webkit-touch-callout: default;
+      user-select: none;
+    }
+
+    .preview-tip {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    /* 4. 【全頁唯一一組】字體大小微調（緊貼預覽圖下方） */
+    .font-card {
+      margin-top: 10px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .font-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .font-card-top label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .font-val-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #fontScaleVal {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent);
+      min-width: 42px;
+      text-align: right;
+    }
+
+    .btn-reset-font {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-step {
+      width: 38px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-step:active {
+      background: #2f3545;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      height: 6px;
+      cursor: pointer;
+    }
+
+    /* 比例選擇 */
+    .ratio-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .ratio-btn {
+      background: var(--card-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .ratio-btn.active {
+      background: var(--accent);
+      color: #111318;
+      border-color: var(--accent);
+    }
+
+    /* 共用卡片區塊 */
+    .section-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .section-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* 台灣味版型網格 */
+    .tpl-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .tpl-btn {
+      background: var(--card-2);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      color: var(--text);
+    }
+
+    .tpl-btn.active {
+      border-color: var(--accent);
+      background: #2b271c;
+    }
+
+    .tpl-swatch {
+      width: 100%;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+
+    .tpl-name {
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* 輸入欄位 */
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .field-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .btn-clear {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    textarea, input[type="text"] {
+      width: 100%;
+      background: #12151c;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 12px;
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 76px;
+      margin-bottom: 12px;
+    }
+
+    textarea:focus, input[type="text"]:focus {
+      border-color: var(--accent);
+    }
+
+    /* 印章區 */
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .chip-btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip-btn.active {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: #ef4444;
+      color: #fca5a5;
+    }
+
+    .pos-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+
+    .pos-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .pos-btn {
+      background: var(--card-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .pos-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(251, 191, 36, 0.12);
+    }
+
+    /* 浮水印開關 */
+    .wm-toggle {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .wm-toggle input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+    }
+
+    /* 酷澎分潤補給站 */
+    .promo-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .btn-shuffle-promo {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .promo-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .promo-tab {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    .promo-tab.active {
+      border-color: var(--accent);
+      background: rgba(251, 191, 36, 0.16);
+      color: #fde68a;
+    }
+
+    .promo-card {
+      display: block;
+      text-decoration: none;
+      border-radius: 14px;
+      padding: 14px;
+      border: 1px solid rgba(255,255,255,0.14);
+      color: #fff;
+      transition: transform 0.12s ease;
+    }
+
+    .promo-card:active {
+      transform: scale(0.985);
+    }
+
+    .promo-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .promo-badge {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: rgba(0,0,0,0.28);
+      white-space: nowrap;
+    }
+
+    .promo-disclosure {
+      font-size: 11px;
+      opacity: 0.8;
+      white-space: nowrap;
+    }
+
+    .promo-title {
+      font-size: 16px;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+
+    .promo-desc {
+      font-size: 13px;
+      opacity: 0.9;
+      margin-bottom: 10px;
+    }
+
+    .promo-cta {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 9px;
+      background: rgba(255,255,255,0.18);
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 10px;
+      line-height: 1.5;
+    }
+
+    /* 底部固定操作列 */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(17, 19, 24, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      z-index: 40;
+    }
+
+    .bottom-inner {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-download {
+      border: none;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #facc15, #f59e0b);
+      color: #111318;
+      font-size: 15px;
+      font-weight: 900;
+      padding: 13px 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-share {
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 800;
+      padding: 13px 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-download:active, .btn-share:active {
+      transform: scale(0.98);
+    }
+
+    .manual-link-row {
+      text-align: center;
+      margin-top: 7px;
+    }
+
+    .btn-manual-link {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    /* 彈窗：手動長按存圖 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .modal-close {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 5px 11px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-img-wrap {
+      background: #0b0d11;
+      border-radius: 12px;
+      padding: 8px;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    #modalSaveImg {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      display: block;
+      -webkit-touch-callout: default;
+    }
+
+    .modal-hint {
+      text-align: center;
+      font-size: 13px;
+      color: #fde68a;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    /* 純圖模式 */
+    .pure-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 120;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .pure-overlay.open {
+      display: flex;
+    }
+
+    #pureImg {
+      max-width: 100%;
+      max-height: 82vh;
+      object-fit: contain;
+      border-radius: 6px;
+      -webkit-touch-callout: default;
+    }
+
+    .pure-bar {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pure-close-btn {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 999px;
+      padding: 9px 20px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Toast 提示 */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 112px;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(20, 23, 30, 0.96);
+      color: #fff;
+      border: 1px solid var(--accent);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 150;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <!-- 1. 頂部標題列 -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon">厭</div>
+        <div class="brand-text">
+          <h1>厭世紅布條產生器</h1>
+          <p>台灣味梗圖・手機一鍵存圖</p>
+        </div>
+      </div>
+      <button id="btnPureMode" class="btn-pure" type="button">🖼️ 純圖模式</button>
+    </header>
+
+    <!-- 2. 最上方：隨機一句大按鈕 -->
+    <button id="btnRandomQuote" class="random-hero-btn" type="button">
+      <span>🎲</span>
+      <span>隨機一句厭世金句</span>
+    </button>
+
+    <!-- 3. 預覽圖卡 + 全頁唯一字體大小微調 + 比例 -->
+    <section class="preview-panel">
+      <div class="canvas-stage">
+        <canvas id="previewCanvas" width="1080" height="1080"></canvas>
+        <img id="previewSaveOverlay" alt="長按存圖" />
+      </div>
+      <div class="preview-tip">💡 手機 Chrome 可直接按下方「下載 PNG」，或長按圖片存進相簿</div>
+
+      <!-- 【全頁唯一一組】字體大小微調 -->
+      <div class="font-card">
+        <div class="font-card-top">
+          <label for="fontScale">字體大小微調</label>
+          <div class="font-val-group">
+            <span id="fontScaleVal">100%</span>
+            <button id="btnResetFont" class="btn-reset-font" type="button">重設</button>
+          </div>
+        </div>
+        <div class="slider-wrap">
+          <button id="btnFontDec" class="btn-step" type="button">A-</button>
+          <input id="fontScale" type="range" min="55" max="160" step="5" value="100" />
+          <button id="btnFontInc" class="btn-step" type="button">A+</button>
+        </div>
+      </div>
+
+      <!-- 尺寸比例 -->
+      <div class="ratio-row">
+        <button class="ratio-btn active" type="button" data-ratio="1:1">1:1 正方</button>
+        <button class="ratio-btn" type="button" data-ratio="4:5">4:5 脆/IG</button>
+        <button class="ratio-btn" type="button" data-ratio="16:9">16:9 橫幅</button>
+      </div>
+    </section>
+
+    <!-- 4. 選擇台灣味版型 -->
+    <section class="section-card">
+      <div class="section-head">
+        <span class="section-title">選擇台灣味版型</span>
+        <span class="section-sub">點擊即時切換</span>
+      </div>
+      <div id="templateGrid" class="tpl-grid"></div>
+    </section>
+
+    <!-- 5. 標語與落款編輯 -->
+    <section class="section-card">
+      <div class="section-head">
+        <span class="section-title">標語與落款編輯</span>
+      </div>
+      <div class="field-label-row">
+        <label class="field-label" for="mainTextInput">主標語（支援手動換行）</label>
+        <button id="btnClearMain" class="btn-clear" type="button">清空</button>
+      </div>
+      <textarea id="mainTextInput" placeholder="輸入你想吐槽的厭世金句..."></textarea>
+
+      <div class="field-label-row">
+        <label class="field-label" for="subTextInput">落款／副標（選填）</label>
+        <button id="btnClearSub" class="btn-clear" type="button">清空</button>
+      </div>
+      <input id="subTextInput" type="text" placeholder="例如：— 台灣社畜協會 敬賀" />
+    </section>
+
+    <!-- 6. 復古紅色印章與位置 -->
+    <section class="section-card">
+      <div class="section-head">
+        <span class="section-title">復古紅色印章</span>
+        <span id="stampStatusText" class="section-sub" style="color:#fca5a5;">已蓋：薪水小偷</span>
+      </div>
+      <div id="stampGrid" class="chip-wrap"></div>
+
+      <div class="pos-label">印章位置（預設自動避開文字不重疊）</div>
+      <div id="stampPosGrid" class="pos-grid">
+        <button class="pos-btn active" type="button" data-pos="auto">自動避字</button>
+        <button class="pos-btn" type="button" data-pos="br">右下</button>
+        <button class="pos-btn" type="button" data-pos="tr">右上</button>
+        <button class="pos-btn" type="button" data-pos="bl">左下</button>
+        <button class="pos-btn" type="button" data-pos="tl">左上</button>
+      </div>
+    </section>
+
+    <!-- 7. 角落浮水印設定（無任何重複字體滑桿） -->
+    <section class="section-card">
+      <label class="wm-toggle">
+        <input id="showWatermark" type="checkbox" checked />
+        <span>顯示角落浮水印</span>
+      </label>
+      <input id="watermarkInput" type="text" value="@厭世社畜日常" placeholder="例如：@你的帳號" />
+    </section>
+
+    <!-- 8. 社畜回血補給站（酷澎分潤推薦） -->
+    <section class="section-card">
+      <div class="promo-header">
+        <span class="section-title">社畜回血補給站（酷澎分潤推薦）</span>
+        <button id="btnShufflePromo" class="btn-shuffle-promo" type="button">換一個 ↻</button>
+      </div>
+      <div id="promoTabs" class="promo-tabs"></div>
+      <div id="promoCardContainer"></div>
+      <div class="footer-note">
+        本工具免費提供，部分推薦連結為聯盟分潤連結，不影響您的購買價格，感謝支持運作。
+      </div>
+    </section>
+  </div>
+
+  <!-- 底部固定按鈕列 -->
+  <div class="bottom-bar">
+    <div class="bottom-inner">
+      <div class="action-row">
+        <button id="btnDownload" class="btn-download" type="button">⬇️ 下載 PNG</button>
+        <button id="btnShare" class="btn-share" type="button">📤 分享 / 存圖</button>
+      </div>
+      <div class="manual-link-row">
+        <button id="btnOpenManual" class="btn-manual-link" type="button">沒跳出下載？點此手動長按存圖</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 手動長按存圖彈窗 -->
+  <div id="saveModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span class="modal-title">長按下方圖片儲存到相簿</span>
+        <button id="btnCloseModal" class="modal-close" type="button">關閉</button>
+      </div>
+      <div class="modal-img-wrap">
+        <img id="modalSaveImg" alt="高畫質厭世圖卡" />
+      </div>
+      <div class="modal-hint">👆 手指長按圖片 → 點選「下載圖片 / 儲存影像」</div>
+      <div id="modalPromoContainer"></div>
+    </div>
+  </div>
+
+  <!-- 純圖截圖模式 -->
+  <div id="pureOverlay" class="pure-overlay">
+    <img id="pureImg" alt="純圖模式預覽" />
+    <div class="pure-bar">
+      <button id="btnClosePure" class="pure-close-btn" type="button">✕ 關閉純圖模式</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /* =====================================================================
+     * 【站長專屬設定區】分潤連結與文案清單
+     * 之後想加蝦皮、LINE貼圖賣場或更多酷澎連結，直接照格式新增物件即可！
+     * ===================================================================== */
+    const PROMO_LIST = [
+      {
+        id: 'coffee',
+        tabLabel: '☕ 咖啡',
+        badge: '☕ 酷澎火箭速配',
+        title: '社畜續命・咖啡飲料箱購',
+        desc: '今天又被主管氣到？補一箱冰美式或提神飲料，明天上班才撐得住！',
+        cta: '逛逛酷澎咖啡特價 →',
+        url: 'https://coupa.ng/cscYgq',
+        bg: 'linear-gradient(135deg, #451a03, #78350f)',
+        borderColor: '#d97706'
+      },
+      {
+        id: 'snack',
+        tabLabel: '🍪 餅乾',
+        badge: '🍪 酷澎人氣零嘴',
+        title: '抽屜必備・日韓餅乾零食',
+        desc: '上班已經夠苦了，嘴巴不能再苦！囤點餅乾邊摸魚邊啃超療癒。',
+        cta: '看看人氣餅乾優惠 →',
+        url: 'https://coupa.ng/cscYiN',
+        bg: 'linear-gradient(135deg, #4c1d95, #7c2d12)',
+        borderColor: '#f59e0b'
+      },
+      {
+        id: 'tissue',
+        tabLabel: '🧻 衛生紙',
+        badge: '🧻 酷澎箱購直送',
+        title: '日常必囤・衛生紙火箭速配',
+        desc: '領完薪水先囤一箱衛生紙送到家，至少加班擦眼淚不心痛！',
+        cta: '搶購箱購衛生紙 →',
+        url: 'https://coupa.ng/cscYmf',
+        bg: 'linear-gradient(135deg, #0c4a6e, #1e3a8a)',
+        borderColor: '#38bdf8'
+      }
+      /* 擴充範例（取消註解並填入網址即可啟用）：
+      ,{
+        id: 'shopee',
+        tabLabel: '🛒 紓壓小物',
+        badge: '🛒 蝦皮好物推薦',
+        title: '辦公室摸魚紓壓神器',
+        desc: '擺在桌上提醒自己深呼吸，忍一時風平浪靜。',
+        cta: '前往蝦皮看看 →',
+        url: 'https://s.shopee.tw/你的連結',
+        bg: 'linear-gradient(135deg, #7c2d12, #ea580c)',
+        borderColor: '#fb923c'
+      }
+      */
+    ];
+
+    /* =====================================================================
+     * 版型、語錄、印章資料
+     * ===================================================================== */
+    const TEMPLATES = [
+      { id: 'banner',    name: '喜慶紅布條', swatch: 'linear-gradient(135deg, #dc2626, #991b1b)' },
+      { id: 'elder',     name: '長輩早安圖', swatch: 'linear-gradient(135deg, #fb923c, #f472b6, #fde047)' },
+      { id: 'midnight',  name: '深夜厭世黑', swatch: 'linear-gradient(135deg, #18181b, #27272a)' },
+      { id: 'warning',   name: '台味警告牌', swatch: 'repeating-linear-gradient(45deg, #facc15 0 8px, #111 8px 16px)' },
+      { id: 'poster',    name: '紅紙招貼',   swatch: 'linear-gradient(135deg, #b91c1c, #7f1d1d)' },
+      { id: 'diagnosis', name: '官方診斷書', swatch: 'linear-gradient(135deg, #f8fafc, #cbd5e1)' }
+    ];
+
+    const RATIOS = {
+      '1:1':  { w: 1080, h: 1080 },
+      '4:5':  { w: 1080, h: 1350 },
+      '16:9': { w: 1600, h: 900 }
+    };
+
+    const STAMPS = [
+      '不蓋章', '薪水小偷', '準時下班', '社畜認證', '想離職',
+      '帶薪拉屎', '無效努力', '急需加薪', '心已死', '已讀亂回'
+    ];
+
+    const QUOTES = [
+      { main: '熱烈慶祝\n今日依然沒有暴富\n準時打卡當社畜', sub: '— 台灣社畜協會 敬賀' },
+      { main: '只要我夠廢\n老闆就別想\n利用我賺大錢', sub: '— 摸魚最高指導原則' },
+      { main: '上班不要跟同事\n交心也不要交惡\n因為薪水沒包這塊', sub: '— 職場保命守則' },
+      { main: '早安！\n今天也是為了幾兩碎銀\n出賣靈魂的好日子', sub: '— 認同請分享' },
+      { main: '工作是做不完的\n但命只有一條\n先去大便冷靜一下', sub: '— 帶薪如廁促進會' },
+      { main: '老闆畫的大餅\n我已經吃飽了\n請問可以改發現金嗎', sub: '— 胃食道逆流員工 泣訴' },
+      { main: '恭喜本部門\n連續三百天\n靠咖啡因維持生命', sub: '— 冰美式重度依賴者' },
+      { main: '我的忍耐\n就像公司給的調薪\n微乎其微', sub: '— 隨時準備提離職' },
+      { main: '別再問我\n這個案子急不急\n我比較急著下班', sub: '— 17:59 準時關機' },
+      { main: '世上無難事\n只要肯放棄\n馬上就能海闊天空', sub: '— 佛系躺平研究中心' },
+      { main: '每天叫醒我的\n不是夢想\n是房租與信用卡帳單', sub: '— 月光族代表' },
+      { main: '開會開了兩小時\n唯一達成的共識\n是明天再開一次會', sub: '— 無效會議受害者' },
+      { main: '週一症候群\n目前醫界無解\n建議直接放假到週五', sub: '— 社畜身心科診斷' },
+      { main: '能用貼圖解決的事\n就絕對不要\n打字浪費力氣', sub: '— 現代社交基本禮儀' },
+      { main: '我不是不想努力\n我是怕努力了\n主管會塞更多工作給我', sub: '— 能者過勞防範協會' },
+      { main: '錢沒有不見\n它只是變成\n珍奶、雞排跟酷澎箱子', sub: '— 理性消費失敗者' },
+      { main: '請勿在下午五點後\n提出任何\n「順便幫我看一下」', sub: '— 違者自負眼神死後果' },
+      { main: '心情不好就去買東西\n買完看餘額\n心情直接變絕望', sub: '— 雙重打擊體驗員' },
+      { main: '今日工作進度：\n打開電腦、嘆氣、\n思考晚餐要吃什麼', sub: '— 高效摸魚示範戶' },
+      { main: '如果道歉有用\n那還要加薪幹嘛\n請直接匯款謝謝', sub: '— 誠意只看數字' },
+      { main: '人生最大的錯覺\n就是以為下禮拜\n會比較不忙', sub: '— 每週都在被騙' },
+      { main: '不要隨便跟社畜\n說加油\n我們油箱早就見底了', sub: '— 電量剩餘 1%' },
+      { main: '上班一條蟲\n下班打卡那一秒\n直接原地復活', sub: '— 醫學奇蹟見證' },
+      { main: '慶祝本人\n今日成功忍住沒翻白眼\n特此立碑紀念', sub: '— 情緒管理大師' },
+      { main: '薪水就像月經\n一個月來一次\n一週就流光了', sub: '— 財務失血警報' },
+      { main: '麻煩各位客戶\n預算有多少\n夢就做多大就好', sub: '— 免費修改已達上限' },
+      { main: '活著已經很累了\n今天決定\n放過自己也放過進度', sub: '— 精神離職進行中' },
+      { main: '喝完這杯咖啡\n如果還是想睡\n那就是靈魂拒絕上班', sub: '— 生理性排斥工作' },
+      { main: '恭賀新禧\n願今年所有爛事\n都自動轉寄給別人', sub: '— 全體社畜共同心願' },
+      { main: '我對工作的熱情\n取決於距離下班\n還有幾分鐘', sub: '— 倒數計時專家' }
+    ];
+
+    /* =====================================================================
+     * 應用程式狀態
+     * ===================================================================== */
+    const state = {
+      template: 'banner',
+      ratio: '1:1',
+      mainText: QUOTES[0].main,
+      subText: QUOTES[0].sub,
+      stamp: '薪水小偷',
+      stampPos: 'auto',
+      fontScale: 100,
+      showWatermark: true,
+      watermarkText: '@厭世社畜日常',
+      promoIndex: Math.floor(Math.random() * PROMO_LIST.length),
+      lastQuoteIndex: 0
+    };
+
+    /* DOM 參照 */
+    const canvas = document.getElementById('previewCanvas');
+    const ctx = canvas.getContext('2d');
+    const previewSaveOverlay = document.getElementById('previewSaveOverlay');
+    const mainTextInput = document.getElementById('mainTextInput');
+    const subTextInput = document.getElementById('subTextInput');
+    const fontScaleInput = document.getElementById('fontScale');
+    const fontScaleVal = document.getElementById('fontScaleVal');
+    const showWatermarkInput = document.getElementById('showWatermark');
+    const watermarkInput = document.getElementById('watermarkInput');
+    const stampStatusText = document.getElementById('stampStatusText');
+    const templateGrid = document.getElementById('templateGrid');
+    const stampGrid = document.getElementById('stampGrid');
+    const promoTabs = document.getElementById('promoTabs');
+    const promoCardContainer = document.getElementById('promoCardContainer');
+    const modalPromoContainer = document.getElementById('modalPromoContainer');
+    const saveModal = document.getElementById('saveModal');
+    const modalSaveImg = document.getElementById('modalSaveImg');
+    const pureOverlay = document.getElementById('pureOverlay');
+    const pureImg = document.getElementById('pureImg');
+    const toastEl = document.getElementById('toast');
+
+    let overlaySyncTimer = null;
+    let toastTimer = null;
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+    }
+
+    /* =====================================================================
+     * UI 初始化與分潤卡片渲染
+     * ===================================================================== */
+    function initUI() {
+      mainTextInput.value = state.mainText;
+      subTextInput.value = state.subText;
+
+      // 版型按鈕
+      templateGrid.innerHTML = '';
+      TEMPLATES.forEach(tpl => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tpl-btn' + (tpl.id === state.template ? ' active' : '');
+        btn.dataset.tpl = tpl.id;
+        btn.innerHTML = `<div class="tpl-swatch" style="background:${tpl.swatch}"></div><span class="tpl-name">${tpl.name}</span>`;
+        btn.addEventListener('click', () => {
+          state.template = tpl.id;
+          document.querySelectorAll('.tpl-btn').forEach(b => b.classList.toggle('active', b.dataset.tpl === tpl.id));
+          renderCanvas();
+        });
+        templateGrid.appendChild(btn);
+      });
+
+      // 印章按鈕
+      stampGrid.innerHTML = '';
+      STAMPS.forEach(st => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip-btn' + (st === state.stamp ? ' active' : '');
+        btn.textContent = st;
+        btn.addEventListener('click', () => {
+          state.stamp = st;
+          stampStatusText.textContent = st === '不蓋章' ? '未蓋章' : '已蓋：' + st;
+          document.querySelectorAll('#stampGrid .chip-btn').forEach(b => b.classList.toggle('active', b.textContent === st));
+          renderCanvas();
+        });
+        stampGrid.appendChild(btn);
+      });
+
+      // 印章位置
+      document.querySelectorAll('#stampPosGrid .pos-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.stampPos = btn.dataset.pos;
+          document.querySelectorAll('#stampPosGrid .pos-btn').forEach(b => b.classList.toggle('active', b.dataset.pos === state.stampPos));
+          renderCanvas();
+        });
+      });
+
+      // 比例按鈕
+      document.querySelectorAll('.ratio-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.ratio = btn.dataset.ratio;
+          document.querySelectorAll('.ratio-btn').forEach(b => b.classList.toggle('active', b.dataset.ratio === state.ratio));
+          renderCanvas();
+        });
+      });
+
+      // 隨機一句
+      document.getElementById('btnRandomQuote').addEventListener('click', () => {
+        let idx = Math.floor(Math.random() * QUOTES.length);
+        if (idx === state.lastQuoteIndex) idx = (idx + 1) % QUOTES.length;
+        state.lastQuoteIndex = idx;
+        state.mainText = QUOTES[idx].main;
+        state.subText = QUOTES[idx].sub;
+        mainTextInput.value = state.mainText;
+        subTextInput.value = state.subText;
+        // 同步輪換分潤卡增加曝光
+        state.promoIndex = (state.promoIndex + 1) % PROMO_LIST.length;
+        renderPromo();
+        renderCanvas();
+        showToast('🎲 已換上新的厭世金句！');
+      });
+
+      // 文字與浮水印監聽
+      mainTextInput.addEventListener('input', e => {
+        state.mainText = e.target.value;
+        renderCanvas();
+      });
+
+      subTextInput.addEventListener('input', e => {
+        state.subText = e.target.value;
+        renderCanvas();
+      });
+
+      document.getElementById('btnClearMain').addEventListener('click', () => {
+        state.mainText = '';
+        mainTextInput.value = '';
+        renderCanvas();
+      });
+
+      document.getElementById('btnClearSub').addEventListener('click', () => {
+        state.subText = '';
+        subTextInput.value = '';
+        renderCanvas();
+      });
+
+      // 【唯一一組】字體大小微調（60fps 即時重繪）
+      function setFontScale(val) {
+        const clamped = Math.max(55, Math.min(160, Math.round(val / 5) * 5));
+        state.fontScale = clamped;
+        fontScaleInput.value = clamped;
+        fontScaleVal.textContent = clamped + '%';
+        renderCanvas();
+      }
+
+      fontScaleInput.addEventListener('input', e => setFontScale(Number(e.target.value)));
+      document.getElementById('btnFontDec').addEventListener('click', () => setFontScale(state.fontScale - 10));
+      document.getElementById('btnFontInc').addEventListener('click', () => setFontScale(state.fontScale + 10));
+      document.getElementById('btnResetFont').addEventListener('click', () => setFontScale(100));
+
+      showWatermarkInput.addEventListener('change', e => {
+        state.showWatermark = e.target.checked;
+        renderCanvas();
+      });
+
+      watermarkInput.addEventListener('input', e => {
+        state.watermarkText = e.target.value;
+        renderCanvas();
+      });
+
+      // 分潤換一個
+      document.getElementById('btnShufflePromo').addEventListener('click', () => {
+        state.promoIndex = (state.promoIndex + 1) % PROMO_LIST.length;
+        renderPromo();
+      });
+
+      // 下載 / 分享 / 手動存圖 / 純圖模式
+      document.getElementById('btnDownload').addEventListener('click', handleDownloadPNG);
+      document.getElementById('btnShare').addEventListener('click', handleSharePNG);
+      document.getElementById('btnOpenManual').addEventListener('click', openManualSaveModal);
+      document.getElementById('btnCloseModal').addEventListener('click', () => saveModal.classList.remove('open'));
+      saveModal.addEventListener('click', e => { if (e.target === saveModal) saveModal.classList.remove('open'); });
+
+      document.getElementById('btnPureMode').addEventListener('click', () => {
+        pureImg.src = canvas.toDataURL('image/png');
+        pureOverlay.classList.add('open');
+      });
+      document.getElementById('btnClosePure').addEventListener('click', () => pureOverlay.classList.remove('open'));
+
+      renderPromo();
+      renderCanvas();
+    }
+
+    function buildPromoHTML(item) {
+      return `
+        <a class="promo-card" href="${item.url}" target="_blank" rel="noopener noreferrer"
+           style="background:${item.bg}; border-color:${item.borderColor};">
+          <div class="promo-card-top">
+            <span class="promo-badge">${item.badge}</span>
+            <span class="promo-disclosure">含分潤連結 / 贊助推薦</span>
+          </div>
+          <div class="promo-title">${item.title}</div>
+          <div class="promo-desc">${item.desc}</div>
+          <span class="promo-cta">${item.cta}</span>
+        </a>
+      `;
+    }
+
+    function renderPromo() {
+      promoTabs.innerHTML = '';
+      PROMO_LIST.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'promo-tab' + (idx === state.promoIndex ? ' active' : '');
+        btn.textContent = item.tabLabel;
+        btn.addEventListener('click', () => {
+          state.promoIndex = idx;
+          renderPromo();
+        });
+        promoTabs.appendChild(btn);
+      });
+      const current = PROMO_LIST[state.promoIndex];
+      promoCardContainer.innerHTML = buildPromoHTML(current);
+      modalPromoContainer.innerHTML = buildPromoHTML(current);
+    }
+
+    /* =====================================================================
+     * 工具函式：文字折行、重疊偵測、確定性雜訊（避免拖曳滑桿時閃爍）
+     * ===================================================================== */
+    function seededRand(seed) {
+      let s = seed % 2147483647;
+      if (s <= 0) s += 2147483646;
+      return function () {
+        s = (s * 16807) % 2147483647;
+        return (s - 1) / 2147483646;
+      };
+    }
+
+    function wrapTextLines(context, text, maxWidth) {
+      const raw = (text || '').replace(/\r/g, '');
+      if (!raw.trim()) return [];
+      const paragraphs = raw.split('\n');
+      const lines = [];
+      for (const para of paragraphs) {
+        if (para === '') {
+          lines.push('');
+          continue;
+        }
+        let line = '';
+        for (const ch of para) {
+          const test = line + ch;
+          if (context.measureText(test).width > maxWidth && line !== '') {
+            lines.push(line);
+            line = ch;
+          } else {
+            line = test;
+          }
+        }
+        if (line) lines.push(line);
+      }
+      return lines;
+    }
+
+    function calcOverlapArea(a, b) {
+      const xOverlap = Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x));
+      const yOverlap = Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+      return xOverlap * yOverlap;
+    }
+
+    function drawRoundRect(c, x, y, w, h, r) {
+      c.beginPath();
+      c.moveTo(x + r, y);
+      c.arcTo(x + w, y, x + w, y + h, r);
+      c.arcTo(x + w, y + h, x, y + h, r);
+      c.arcTo(x, y + h, x, y, r);
+      c.arcTo(x, y, x + w, y, r);
+      c.closePath();
+    }
+
+    /* =====================================================================
+     * 核心 Canvas 繪製引擎（含精準字體縮放 + 智慧避字印章）
+     * ===================================================================== */
+    function renderCanvas() {
+      const dim = RATIOS[state.ratio];
+      if (canvas.width !== dim.w || canvas.height !== dim.h) {
+        canvas.width = dim.w;
+        canvas.height = dim.h;
+      }
+
+      const W = canvas.width;
+      const H = canvas.height;
+      const minDim = Math.min(W, H);
+      const scaleFactor = state.fontScale / 100;
+      const occupiedBoxes = [];
+
+      ctx.clearRect(0, 0, W, H);
+
+      let layoutConfig = null;
+
+      // 1. 繪製各版型背景並取得排版區域設定
+      if (state.template === 'banner') {
+        layoutConfig = drawBgBanner(ctx, W, H, minDim);
+      } else if (state.template === 'elder') {
+        layoutConfig = drawBgElder(ctx, W, H, minDim);
+      } else if (state.template === 'midnight') {
+        layoutConfig = drawBgMidnight(ctx, W, H, minDim);
+      } else if (state.template === 'warning') {
+        layoutConfig = drawBgWarning(ctx, W, H, minDim);
+      } else if (state.template === 'poster') {
+        layoutConfig = drawBgPoster(ctx, W, H, minDim);
+      } else if (state.template === 'diagnosis') {
+        layoutConfig = drawBgDiagnosis(ctx, W, H, minDim);
+      }
+
+      // 2. 計算主標語與落款字級（明確反映滑桿縮放，只在真正超出安全高度時才溫和保護）
+      const fontFamily = layoutConfig.fontFamily || '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
+      const fontWeight = layoutConfig.fontWeight || '900';
+      const baseMainPx = Math.round(minDim * layoutConfig.baseMainRatio * scaleFactor);
+      const baseSubPx = Math.round(minDim * layoutConfig.baseSubRatio * (0.7 + 0.3 * scaleFactor));
+
+      const area = layoutConfig.textArea;
+      let mainPx = baseMainPx;
+      let mainLines = [];
+      let lineHeight = 1.28;
+
+      // 僅在真的會超出安全區域高度時溫和縮小，不影響一般縮放手感
+      for (let i = 0; i < 16; i++) {
+        ctx.font = `${fontWeight} ${mainPx}px ${fontFamily}`;
+        mainLines = wrapTextLines(ctx, state.mainText, area.w);
+        const totalH = mainLines.length * mainPx * lineHeight;
+        if (totalH <= area.h || mainPx <= 28) break;
+        mainPx = Math.round(mainPx * 0.92);
+      }
+
+      // 計算落款行
+      let subPx = Math.max(22, Math.min(baseSubPx, Math.round(mainPx * 0.52)));
+      ctx.font = `700 ${subPx}px ${fontFamily}`;
+      const subLines = state.subText.trim() ? wrapTextLines(ctx, state.subText.trim(), area.w) : [];
+      const subGap = subLines.length ? Math.round(mainPx * 0.42) : 0;
+      const mainBlockH = mainLines.length * mainPx * lineHeight;
+      const subBlockH = subLines.length * subPx * 1.35;
+      const combinedH = mainBlockH + subGap + subBlockH;
+
+      // 垂直置中於安全區
+      let startY = area.y + (area.h - combinedH) / 2;
+      if (layoutConfig.alignTop) {
+        startY = area.y + Math.min(36, Math.max(10, (area.h - combinedH) * 0.25));
+      }
+
+      // 3. 繪製主標語並紀錄實際佔位框（供印章避字）
+      ctx.save();
+      ctx.font = `${fontWeight} ${mainPx}px ${fontFamily}`;
+      ctx.textAlign = layoutConfig.align || 'center';
+      ctx.textBaseline = 'top';
+
+      const anchorX = layoutConfig.align === 'left' ? area.x : area.x + area.w / 2;
+
+      mainLines.forEach((line, idx) => {
+        const y = startY + idx * mainPx * lineHeight;
+        const w = ctx.measureText(line).width;
+        const boxX = layoutConfig.align === 'left' ? anchorX : anchorX - w / 2;
+        if (line.trim()) {
+          occupiedBoxes.push({ x: boxX - 10, y: y - 6, w: w + 20, h: mainPx * 1.15 + 12 });
+        }
+
+        if (layoutConfig.mainShadow) {
+          ctx.shadowColor = layoutConfig.mainShadow.color;
+          ctx.shadowBlur = layoutConfig.mainShadow.blur;
+          ctx.shadowOffsetX = layoutConfig.mainShadow.ox || 0;
+          ctx.shadowOffsetY = layoutConfig.mainShadow.oy || 0;
+        }
+        if (layoutConfig.mainStroke) {
+          ctx.lineWidth = Math.max(4, Math.round(mainPx * layoutConfig.mainStroke.ratio));
+          ctx.strokeStyle = layoutConfig.mainStroke.color;
+          ctx.lineJoin = 'round';
+          ctx.strokeText(line, anchorX, y);
+        }
+        ctx.fillStyle = layoutConfig.mainColor;
+        ctx.fillText(line, anchorX, y);
+      });
+      ctx.restore();
+
+      // 4. 繪製落款／副標並紀錄佔位框
+      if (subLines.length) {
+        ctx.save();
+        ctx.font = `700 ${subPx}px ${fontFamily}`;
+        ctx.textAlign = layoutConfig.subAlign || layoutConfig.align || 'center';
+        ctx.textBaseline = 'top';
+        const subAnchorX =
+          ctx.textAlign === 'right' ? area.x + area.w :
+          ctx.textAlign === 'left' ? area.x :
+          area.x + area.w / 2;
+
+        const subStartY = startY + mainBlockH + subGap;
+        subLines.forEach((line, idx) => {
+          const y = subStartY + idx * subPx * 1.35;
+          const w = ctx.measureText(line).width;
+          const boxX =
+            ctx.textAlign === 'right' ? subAnchorX - w :
+            ctx.textAlign === 'left' ? subAnchorX :
+            subAnchorX - w / 2;
+          occupiedBoxes.push({ x: boxX - 8, y: y - 4, w: w + 16, h: subPx * 1.2 + 8 });
+
+          if (layoutConfig.subStroke) {
+            ctx.lineWidth = Math.max(3, Math.round(subPx * 0.16));
+            ctx.strokeStyle = layoutConfig.subStroke;
+            ctx.lineJoin = 'round';
+            ctx.strokeText(line, subAnchorX, y);
+          }
+          ctx.fillStyle = layoutConfig.subColor;
+          ctx.fillText(line, subAnchorX, y);
+        });
+        ctx.restore();
+      }
+
+      // 5. 繪製角落浮水印並紀錄佔位框
+      if (state.showWatermark && state.watermarkText.trim()) {
+        const wmText = state.watermarkText.trim();
+        const wmPx = Math.round(minDim * 0.028);
+        ctx.save();
+        ctx.font = `700 ${wmPx}px "Noto Sans TC", sans-serif`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        const wmW = ctx.measureText(wmText).width;
+        const wmX = layoutConfig.wmPos ? layoutConfig.wmPos.x : Math.round(W * 0.045);
+        const wmY = layoutConfig.wmPos ? layoutConfig.wmPos.y : H - Math.round(H * 0.035);
+        ctx.fillStyle = layoutConfig.wmColor || 'rgba(255,255,255,0.68)';
+        ctx.fillText(wmText, wmX, wmY);
+        ctx.restore();
+
+        occupiedBoxes.push({ x: wmX - 8, y: wmY - wmPx - 8, w: wmW + 16, h: wmPx + 16 });
+      }
+
+      // 6. 智慧避字繪製復古紅印章
+      if (state.stamp && state.stamp !== '不蓋章') {
+        drawSmartStamp(ctx, W, H, minDim, layoutConfig, occupiedBoxes);
+      }
+
+      // 7. 防抖更新透明長按存圖層（保持滑桿 60fps 絲滑不卡）
+      clearTimeout(overlaySyncTimer);
+      overlaySyncTimer = setTimeout(() => {
+        try {
+          previewSaveOverlay.src = canvas.toDataURL('image/png');
+        } catch (err) {}
+      }, 160);
+    }
+
+    /* ---------- 版型 1：喜慶紅布條 ---------- */
+    function drawBgBanner(c, W, H, minDim) {
+      const grad = c.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, '#c81e1e');
+      grad.addColorStop(0.5, '#dc2626');
+      grad.addColorStop(1, '#991b1b');
+      c.fillStyle = grad;
+      c.fillRect(0, 0, W, H);
+
+      // 布料摺痕光影
+      for (let i = 0; i < 7; i++) {
+        const x = (W / 7) * i;
+        const fold = c.createLinearGradient(x, 0, x + W / 7, 0);
+        fold.addColorStop(0, 'rgba(0,0,0,0.08)');
+        fold.addColorStop(0.5, 'rgba(255,255,255,0.05)');
+        fold.addColorStop(1, 'rgba(0,0,0,0.08)');
+        c.fillStyle = fold;
+        c.fillRect(x, 0, W / 7, H);
+      }
+
+      // 金色上下飾條
+      const trimH = Math.round(minDim * 0.022);
+      const padY = Math.round(H * 0.055);
+      c.fillStyle = '#facc15';
+      c.fillRect(0, padY, W, trimH);
+      c.fillRect(0, H - padY - trimH, W, trimH);
+
+      // 四角雞眼扣環與白繩
+      const margin = Math.round(minDim * 0.065);
+      const ringR = Math.round(minDim * 0.024);
+      const corners = [
+        [margin, padY + trimH + margin * 0.65, -1, -1],
+        [W - margin, padY + trimH + margin * 0.65, 1, -1],
+        [margin, H - padY - trimH - margin * 0.65, -1, 1],
+        [W - margin, H - padY - trimH - margin * 0.65, 1, 1]
+      ];
+      corners.forEach(([cx, cy, dx, dy]) => {
+        // 白繩
+        c.save();
+        c.strokeStyle = '#f1f5f9';
+        c.lineWidth = Math.max(5, Math.round(minDim * 0.01));
+        c.beginPath();
+        c.moveTo(cx, cy);
+        c.lineTo(cx + dx * margin * 1.4, cy + dy * margin * 0.9);
+        c.stroke();
+        // 金屬外環
+        c.beginPath();
+        c.arc(cx, cy, ringR, 0, Math.PI * 2);
+        c.fillStyle = '#d1d5db';
+        c.fill();
+        c.lineWidth = 3;
+        c.strokeStyle = '#4b5563';
+        c.stroke();
+        // 內孔
+        c.beginPath();
+        c.arc(cx, cy, ringR * 0.48, 0, Math.PI * 2);
+        c.fillStyle = '#450a0a';
+        c.fill();
+        c.restore();
+      });
+
+      const safePadX = Math.round(W * 0.1);
+      const safeTop = padY + trimH + Math.round(H * 0.09);
+      const safeBottom = H - padY - trimH - Math.round(H * 0.09);
+      return {
+        textArea: { x: safePadX, y: safeTop, w: W - safePadX * 2, h: safeBottom - safeTop },
+        baseMainRatio: 0.092,
+        baseSubRatio: 0.042,
+        mainColor: '#fef08a',
+        mainStroke: { color: '#7f1d1d', ratio: 0.1 },
+        mainShadow: { color: 'rgba(0,0,0,0.45)', blur: 10, oy: 6 },
+        subColor: '#ffffff',
+        subStroke: '#7f1d1d',
+        wmColor: 'rgba(254, 240, 138, 0.78)',
+        wmPos: { x: Math.round(W * 0.05), y: H - padY - trimH - 14 },
+        stampMarginX: Math.round(W * 0.07),
+        stampMarginTop: padY + trimH + 22,
+        stampMarginBottom: padY + trimH + 22
+      };
+    }
+
+    /* ---------- 版型 2：經典長輩早安圖 ---------- */
+    function drawBgElder(c, W, H, minDim) {
+      const sky = c.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, '#f97316');
+      sky.addColorStop(0.35, '#fb7185');
+      sky.addColorStop(0.68, '#fde047');
+      sky.addColorStop(1, '#10b981');
+      c.fillStyle = sky;
+      c.fillRect(0, 0, W, H);
+
+      // 日出大太陽與光芒
+      const sunX = W * 0.5;
+      const sunY = H * 0.32;
+      const sunGrad = c.createRadialGradient(sunX, sunY, minDim * 0.04, sunX, sunY, minDim * 0.42);
+      sunGrad.addColorStop(0, 'rgba(255,255,230,0.95)');
+      sunGrad.addColorStop(0.35, 'rgba(254,240,138,0.65)');
+      sunGrad.addColorStop(1, 'rgba(254,240,138,0)');
+      c.fillStyle = sunGrad;
+      c.beginPath();
+      c.arc(sunX, sunY, minDim * 0.42, 0, Math.PI * 2);
+      c.fill();
+
+      // 底部池水波光
+      const waterY = H * 0.72;
+      const waterGrad = c.createLinearGradient(0, waterY, 0, H);
+      waterGrad.addColorStop(0, 'rgba(16, 185, 129, 0.7)');
+      waterGrad.addColorStop(1, 'rgba(6, 95, 70, 0.95)');
+      c.fillStyle = waterGrad;
+      c.fillRect(0, waterY, W, H - waterY);
+
+      // 荷葉（左右兩側）
+      function drawLeaf(cx, cy, rx, ry) {
+        c.save();
+        c.fillStyle = '#047857';
+        c.beginPath();
+        c.ellipse(cx, cy, rx, ry, 0, 0.15, Math.PI * 1.9);
+        c.lineTo(cx, cy);
+        c.closePath();
+        c.fill();
+        c.strokeStyle = '#34d399';
+        c.lineWidth = 3;
+        c.stroke();
+        c.restore();
+      }
+      drawLeaf(W * 0.18, H * 0.88, minDim * 0.19, minDim * 0.075);
+      drawLeaf(W * 0.82, H * 0.9, minDim * 0.21, minDim * 0.08);
+
+      // 粉紅蓮花（左下與右下）
+      function drawLotus(cx, cy, r) {
+        c.save();
+        const petals = [-0.85, -0.45, 0, 0.45, 0.85];
+        petals.forEach((ang, idx) => {
+          c.save();
+          c.translate(cx, cy);
+          c.rotate(ang);
+          const pGrad = c.createLinearGradient(0, -r, 0, 0);
+          pGrad.addColorStop(0, '#fdf2f8');
+          pGrad.addColorStop(0.5, '#f472b6');
+          pGrad.addColorStop(1, '#be185d');
+          c.fillStyle = pGrad;
+          c.beginPath();
+          c.moveTo(0, 0);
+          c.quadraticCurveTo(-r * 0.36, -r * 0.55, 0, -r * (idx === 2 ? 1.05 : 0.9));
+          c.quadraticCurveTo(r * 0.36, -r * 0.55, 0, 0);
+          c.fill();
+          c.restore();
+        });
+        c.restore();
+      }
+      drawLotus(W * 0.18, H * 0.86, minDim * 0.13);
+      drawLotus(W * 0.83, H * 0.88, minDim * 0.12);
+
+      // 頂部問候小標籤
+      const tagPx = Math.round(minDim * 0.036);
+      c.save();
+      c.font = `900 ${tagPx}px "Noto Sans TC", sans-serif`;
+      c.textAlign = 'center';
+      c.lineWidth = 7;
+      c.strokeStyle = '#ffffff';
+      c.strokeText('✨ 平安喜樂・萬事順心 ✨', W / 2, H * 0.085);
+      c.fillStyle = '#db2777';
+      c.fillText('✨ 平安喜樂・萬事順心 ✨', W / 2, H * 0.085);
+      c.restore();
+
+      return {
+        textArea: { x: W * 0.08, y: H * 0.14, w: W * 0.84, h: H * 0.62 },
+        baseMainRatio: 0.088,
+        baseSubRatio: 0.042,
+        mainColor: '#fffbeb',
+        mainStroke: { color: '#9d174d', ratio: 0.15 },
+        mainShadow: { color: 'rgba(0,0,0,0.45)', blur: 12, oy: 5 },
+        subColor: '#fef08a',
+        subStroke: '#064e3b',
+        wmColor: 'rgba(255,255,255,0.88)',
+        stampMarginX: Math.round(W * 0.05),
+        stampMarginTop: Math.round(H * 0.05),
+        stampMarginBottom: Math.round(H * 0.05)
+      };
+    }
+
+    /* ---------- 版型 3：深夜厭世黑 ---------- */
+    function drawBgMidnight(c, W, H, minDim) {
+      const grad = c.createRadialGradient(W * 0.5, H * 0.42, minDim * 0.05, W * 0.5, H * 0.5, minDim * 0.85);
+      grad.addColorStop(0, '#23262f');
+      grad.addColorStop(1, '#090a0d');
+      c.fillStyle = grad;
+      c.fillRect(0, 0, W, H);
+
+      // 細緻極簡金框
+      const pad = Math.round(minDim * 0.05);
+      c.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+      c.lineWidth = 3;
+      c.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
+
+      // 頂部月亮與時間點綴
+      c.fillStyle = 'rgba(251, 191, 36, 0.78)';
+      c.font = `700 ${Math.round(minDim * 0.028)}px "Noto Sans TC", sans-serif`;
+      c.textAlign = 'center';
+      c.fillText('☾  MIDNIGHT REALITY CHECK  ☽', W / 2, pad + Math.round(minDim * 0.055));
+
+      return {
+        textArea: { x: W * 0.11, y: H * 0.18, w: W * 0.78, h: H * 0.64 },
+        baseMainRatio: 0.084,
+        baseSubRatio: 0.038,
+        mainColor: '#f9fafb',
+        mainShadow: { color: 'rgba(251, 191, 36, 0.22)', blur: 18, oy: 4 },
+        subColor: '#fbbf24',
+        wmColor: 'rgba(156, 163, 175, 0.72)',
+        wmPos: { x: pad + 20, y: H - pad - 18 },
+        stampMarginX: pad + 20,
+        stampMarginTop: pad + 20,
+        stampMarginBottom: pad + 20
+      };
+    }
+
+    /* ---------- 版型 4：台味警告牌 ---------- */
+    function drawBgWarning(c, W, H, minDim) {
+      c.fillStyle = '#facc15';
+      c.fillRect(0, 0, W, H);
+
+      const stripeH = Math.round(H * 0.085);
+      function drawHazardStrip(yStart) {
+        c.save();
+        c.beginPath();
+        c.rect(0, yStart, W, stripeH);
+        c.clip();
+        c.fillStyle = '#111827';
+        const step = Math.round(minDim * 0.09);
+        for (let x = -H; x < W + H; x += step * 2) {
+          c.beginPath();
+          c.moveTo(x, yStart);
+          c.lineTo(x + step, yStart);
+          c.lineTo(x + step - stripeH, yStart + stripeH);
+          c.lineTo(x - stripeH, yStart + stripeH);
+          c.closePath();
+          c.fill();
+        }
+        c.restore();
+      }
+      drawHazardStrip(0);
+      drawHazardStrip(H - stripeH);
+
+      // 內黑粗框
+      const pad = Math.round(minDim * 0.036);
+      c.strokeStyle = '#111827';
+      c.lineWidth = Math.max(6, Math.round(minDim * 0.01));
+      c.strokeRect(pad, stripeH + pad * 0.6, W - pad * 2, H - stripeH * 2 - pad * 1.2);
+
+      // 上方警告三角形圖示
+      const triY = stripeH + pad * 0.6 + Math.round(minDim * 0.03);
+      const triH = Math.round(minDim * 0.11);
+      c.save();
+      c.beginPath();
+      c.moveTo(W / 2, triY);
+      c.lineTo(W / 2 - triH * 0.62, triY + triH);
+      c.lineTo(W / 2 + triH * 0.62, triY + triH);
+      c.closePath();
+      c.fillStyle = '#111827';
+      c.fill();
+      c.fillStyle = '#facc15';
+      c.font = `900 ${Math.round(triH * 0.72)}px sans-serif`;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText('!', W / 2, triY + triH * 0.64);
+      c.restore();
+
+      const textTop = triY + triH + Math.round(minDim * 0.03);
+      const textBottom = H - stripeH - pad * 0.6 - Math.round(minDim * 0.04);
+      return {
+        textArea: { x: W * 0.09, y: textTop, w: W * 0.82, h: textBottom - textTop },
+        baseMainRatio: 0.086,
+        baseSubRatio: 0.04,
+        mainColor: '#111827',
+        subColor: '#7f1d1d',
+        wmColor: 'rgba(17, 24, 39, 0.72)',
+        wmPos: { x: pad + 18, y: H - stripeH - pad * 0.6 - 14 },
+        stampMarginX: pad + 20,
+        stampMarginTop: stripeH + pad + 12,
+        stampMarginBottom: stripeH + pad + 12
+      };
+    }
+
+    /* ---------- 版型 5：傳統紅紙手寫招貼 ---------- */
+    function drawBgPoster(c, W, H, minDim) {
+      const grad = c.createRadialGradient(W * 0.5, H * 0.5, minDim * 0.1, W * 0.5, H * 0.5, minDim * 0.9);
+      grad.addColorStop(0, '#c62828');
+      grad.addColorStop(1, '#8e1616');
+      c.fillStyle = grad;
+      c.fillRect(0, 0, W, H);
+
+      // 灑金金箔（確定性亂數不閃爍）
+      const rand = seededRand(8848);
+      for (let i = 0; i < 95; i++) {
+        const fx = rand() * W;
+        const fy = rand() * H;
+        const fw = 4 + rand() * 14;
+        const fh = 4 + rand() * 12;
+        c.save();
+        c.translate(fx, fy);
+        c.rotate(rand() * Math.PI);
+        c.fillStyle = `rgba(253, 224, 71, ${0.18 + rand() * 0.32})`;
+        c.fillRect(-fw / 2, -fh / 2, fw, fh);
+        c.restore();
+      }
+
+      // 雙層金邊框
+      const p1 = Math.round(minDim * 0.042);
+      const p2 = p1 + Math.round(minDim * 0.016);
+      c.strokeStyle = 'rgba(253, 224, 71, 0.75)';
+      c.lineWidth = 4;
+      c.strokeRect(p1, p1, W - p1 * 2, H - p1 * 2);
+      c.lineWidth = 2;
+      c.strokeRect(p2, p2, W - p2 * 2, H - p2 * 2);
+
+      return {
+        textArea: { x: W * 0.1, y: H * 0.12, w: W * 0.8, h: H * 0.76 },
+        fontFamily: '"Kaiti TC", "DFKai-SB", "BiauKai", "Noto Serif TC", serif',
+        baseMainRatio: 0.095,
+        baseSubRatio: 0.042,
+        mainColor: '#111111',
+        mainStroke: { color: 'rgba(254, 240, 138, 0.35)', ratio: 0.05 },
+        subColor: '#fef08a',
+        wmColor: 'rgba(254, 240, 138, 0.75)',
+        wmPos: { x: p2 + 18, y: H - p2 - 14 },
+        stampMarginX: p2 + 18,
+        stampMarginTop: p2 + 18,
+        stampMarginBottom: p2 + 18
+      };
+    }
+
+    /* ---------- 版型 6：官方診斷書 ---------- */
+    function drawBgDiagnosis(c, W, H, minDim) {
+      c.fillStyle = '#f8f6ef';
+      c.fillRect(0, 0, W, H);
+
+      const pad = Math.round(minDim * 0.05);
+      const innerW = W - pad * 2;
+      const innerH = H - pad * 2;
+
+      // 紙張外雙框
+      c.strokeStyle = '#1e293b';
+      c.lineWidth = 4;
+      c.strokeRect(pad, pad, innerW, innerH);
+      c.lineWidth = 1.5;
+      c.strokeRect(pad + 8, pad + 8, innerW - 16, innerH - 16);
+
+      // 表頭標題
+      const titleY = pad + Math.round(minDim * 0.08);
+      c.fillStyle = '#0f172a';
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.font = `900 ${Math.round(minDim * 0.05)}px "Noto Sans TC", serif`;
+      c.fillText('台灣社畜身心科・診斷證明書', W / 2, titleY);
+
+      const metaY = titleY + Math.round(minDim * 0.062);
+      const today = new Date();
+      const dateStr = `${today.getFullYear()}/${String(today.getMonth() + 1).padStart(2, '0')}/${String(today.getDate()).padStart(2, '0')}`;
+      c.font = `700 ${Math.round(minDim * 0.027)}px "Noto Sans TC", sans-serif`;
+      c.fillStyle = '#475569';
+      c.textAlign = 'left';
+      c.fillText(`病歷編號：NO.9527-${String(today.getDate()).padStart(2, '0')}`, pad + 26, metaY);
+      c.textAlign = 'right';
+      c.fillText(`開立日期：${dateStr}`, W - pad - 26, metaY);
+
+      // 分隔線
+      const line1Y = metaY + Math.round(minDim * 0.032);
+      c.strokeStyle = '#334155';
+      c.lineWidth = 2.5;
+      c.beginPath();
+      c.moveTo(pad + 18, line1Y);
+      c.lineTo(W - pad - 18, line1Y);
+      c.stroke();
+
+      // 診斷欄位標籤
+      const labelY = line1Y + Math.round(minDim * 0.042);
+      c.fillStyle = '#b91c1c';
+      c.textAlign = 'left';
+      c.font = `800 ${Math.round(minDim * 0.03)}px "Noto Sans TC", sans-serif`;
+      c.fillText('【臨床確診結果與醫師囑言】', pad + 26, labelY);
+
+      // 底部專屬核定章區域分隔線
+      const footerH = Math.round(minDim * 0.21);
+      const footerTop = H - pad - 18 - footerH;
+      c.strokeStyle = '#cbd5e1';
+      c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(pad + 18, footerTop);
+      c.lineTo(W - pad - 18, footerTop);
+      c.stroke();
+
+      // 右下專屬核定章框
+      const boxW = Math.round(minDim * 0.27);
+      const boxH = footerH - 18;
+      const boxX = W - pad - 26 - boxW;
+      const boxY = footerTop + 10;
+      c.strokeStyle = '#94a3b8';
+      c.setLineDash([6, 4]);
+      c.strokeRect(boxX, boxY, boxW, boxH);
+      c.setLineDash([]);
+      c.fillStyle = '#64748b';
+      c.font = `700 ${Math.round(minDim * 0.022)}px "Noto Sans TC", sans-serif`;
+      c.textAlign = 'center';
+      c.fillText('主治醫師／核定章', boxX + boxW / 2, boxY + boxH - Math.round(minDim * 0.018));
+
+      // 左下處方備註
+      c.textAlign = 'left';
+      c.fillStyle = '#475569';
+      c.font = `700 ${Math.round(minDim * 0.025)}px "Noto Sans TC", sans-serif`;
+      c.fillText('建議處方：立即下班、加薪 30%', pad + 26, footerTop + Math.round(footerH * 0.34));
+      c.fillText('備註：本證明僅供發脆討拍使用', pad + 26, footerTop + Math.round(footerH * 0.58));
+
+      return {
+        textArea: {
+          x: pad + 32,
+          y: labelY + Math.round(minDim * 0.03),
+          w: innerW - 64,
+          h: footerTop - (labelY + Math.round(minDim * 0.05))
+        },
+        align: 'left',
+        subAlign: 'right',
+        alignTop: true,
+        baseMainRatio: 0.074,
+        baseSubRatio: 0.036,
+        mainColor: '#0f172a',
+        subColor: '#475569',
+        wmColor: 'rgba(100, 116, 139, 0.75)',
+        wmPos: { x: pad + 26, y: H - pad - 24 },
+        dedicatedStampCenter: {
+          x: boxX + boxW / 2,
+          y: boxY + boxH * 0.45,
+          maxSize: Math.min(boxW * 0.86, boxH * 0.84)
+        },
+        stampMarginX: pad + 26,
+        stampMarginTop: pad + 26,
+        stampMarginBottom: pad + 26
+      };
+    }
+
+    /* ---------- 智慧避字復古紅印章 ---------- */
+    function drawSmartStamp(c, W, H, minDim, layoutConfig, occupiedBoxes) {
+      let stampSize = Math.round(minDim * 0.165);
+      let cx, cy;
+
+      if (state.stampPos === 'auto' && layoutConfig.dedicatedStampCenter) {
+        cx = layoutConfig.dedicatedStampCenter.x;
+        cy = layoutConfig.dedicatedStampCenter.y;
+        stampSize = Math.min(stampSize, Math.round(layoutConfig.dedicatedStampCenter.maxSize));
+      } else {
+        const mx = layoutConfig.stampMarginX || Math.round(W * 0.055);
+        const mt = layoutConfig.stampMarginTop || Math.round(H * 0.055);
+        const mb = layoutConfig.stampMarginBottom || Math.round(H * 0.055);
+
+        const getCandidates = (sz) => {
+          const half = sz / 2;
+          return {
+            br: { x: W - mx - half, y: H - mb - half },
+            tr: { x: W - mx - half, y: mt + half },
+            bl: { x: mx + half,     y: H - mb - half },
+            tl: { x: mx + half,     y: mt + half }
+          };
+        };
+
+        if (state.stampPos !== 'auto') {
+          const pos = getCandidates(stampSize)[state.stampPos] || getCandidates(stampSize).br;
+          cx = pos.x;
+          cy = pos.y;
+        } else {
+          // 依序嘗試正常尺寸與微縮尺寸，尋找完全零重疊（或重疊最小）的角落
+          const sizesToTry = [stampSize, Math.round(stampSize * 0.82), Math.round(stampSize * 0.68)];
+          let best = null;
+
+          for (const sz of sizesToTry) {
+            const cands = getCandidates(sz);
+            const order = ['br', 'tr', 'bl', 'tl'];
+            for (const key of order) {
+              const pt = cands[key];
+              const rect = { x: pt.x - sz * 0.56, y: pt.y - sz * 0.56, w: sz * 1.12, h: sz * 1.12 };
+              let totalOverlap = 0;
+              for (const box of occupiedBoxes) {
+                totalOverlap += calcOverlapArea(rect, box);
+              }
+              if (totalOverlap === 0) {
+                best = { x: pt.x, y: pt.y, size: sz, overlap: 0 };
+                break;
+              }
+              if (!best || totalOverlap < best.overlap) {
+                best = { x: pt.x, y: pt.y, size: sz, overlap: totalOverlap };
+              }
+            }
+            if (best && best.overlap === 0) break;
+          }
+          cx = best.x;
+          cy = best.y;
+          stampSize = best.size;
+        }
+      }
+
+      // 繪製斑駁復古方形紅章（支援 2～4 字自動 2x2 排列）
+      c.save();
+      c.translate(cx, cy);
+      c.rotate(-0.14);
+
+      const half = stampSize / 2;
+      const redInk = state.template === 'banner' || state.template === 'poster'
+        ? '#fef08a' // 紅底上改用淡金朱印提升辨識度
+        : '#dc2626';
+
+      // 若是紅底，幫印章加微透暗底讓印文清晰不糊
+      if (state.template === 'banner' || state.template === 'poster') {
+        drawRoundRect(c, -half, -half, stampSize, stampSize, stampSize * 0.12);
+        c.fillStyle = 'rgba(127, 29, 29, 0.72)';
+        c.fill();
+      } else {
+        drawRoundRect(c, -half, -half, stampSize, stampSize, stampSize * 0.12);
+        c.fillStyle = 'rgba(220, 38, 38, 0.08)';
+        c.fill();
+      }
+
+      // 外粗框與內細框
+      c.strokeStyle = redInk;
+      c.lineWidth = Math.max(4, Math.round(stampSize * 0.055));
+      drawRoundRect(c, -half, -half, stampSize, stampSize, stampSize * 0.12);
+      c.stroke();
+
+      c.lineWidth = Math.max(1.5, Math.round(stampSize * 0.02));
+      drawRoundRect(c, -half + stampSize * 0.08, -half + stampSize * 0.08, stampSize * 0.84, stampSize * 0.84, stampSize * 0.07);
+      c.stroke();
+
+      // 印章文字（4字採 2x2，3字採上2下1，2字橫排）
+      const chars = Array.from(state.stamp);
+      c.fillStyle = redInk;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+
+      if (chars.length === 4) {
+        const chPx = Math.round(stampSize * 0.34);
+        c.font = `900 ${chPx}px "Kaiti TC", "DFKai-SB", "Noto Serif TC", serif`;
+        const off = stampSize * 0.21;
+        // 傳統右至左或易讀左至右（採用現代梗圖最直覺的左至右、上至下）
+        c.fillText(chars[0], -off, -off * 0.92);
+        c.fillText(chars[1],  off, -off * 0.92);
+        c.fillText(chars[2], -off,  off * 0.96);
+        c.fillText(chars[3],  off,  off * 0.96);
+      } else if (chars.length === 3) {
+        const chPx = Math.round(stampSize * 0.33);
+        c.font = `900 ${chPx}px "Kaiti TC", "DFKai-SB", "Noto Serif TC", serif`;
+        const off = stampSize * 0.2;
+        c.fillText(chars[0], -off, -off * 0.9);
+        c.fillText(chars[1],  off, -off * 0.9);
+        c.fillText(chars[2],  0,    off * 0.95);
+      } else {
+        const chPx = Math.round(stampSize * 0.38);
+        c.font = `900 ${chPx}px "Kaiti TC", "DFKai-SB", "Noto Serif TC", serif`;
+        c.fillText(state.stamp, 0, 2);
+      }
+
+      // 細微斑駁顆粒（確定性亂數）
+      const rand = seededRand(state.stamp.charCodeAt(0) * 131);
+      c.globalCompositeOperation = 'source-atop';
+      for (let i = 0; i < 24; i++) {
+        c.fillStyle = 'rgba(255,255,255,0.16)';
+        c.beginPath();
+        c.arc((rand() - 0.5) * stampSize, (rand() - 0.5) * stampSize, 1.5 + rand() * 2.5, 0, Math.PI * 2);
+        c.fill();
+      }
+
+      c.restore();
+    }
+
+    /* =====================================================================
+     * 手機 Chrome 穩定下載 PNG & 原生分享
+     * ===================================================================== */
+    function getFileName() {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `厭世圖卡_${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}.png`;
+    }
+
+    function canvasToPngBlob() {
+      return new Promise((resolve, reject) => {
+        if (canvas.toBlob) {
+          canvas.toBlob(blob => {
+            if (blob) resolve(blob);
+            else reject(new Error('Blob 產生失敗'));
+          }, 'image/png', 1.0);
+        } else {
+          try {
+            const dataUrl = canvas.toDataURL('image/png');
+            const bin = atob(dataUrl.split(',')[1]);
+            const arr = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+            resolve(new Blob([arr], { type: 'image/png' }));
+          } catch (e) {
+            reject(e);
+          }
+        }
+      });
+    }
+
+    async function handleDownloadPNG() {
+      try {
+        const blob = await canvasToPngBlob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = getFileName();
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+        showToast('✅ 已開始下載高畫質 PNG！');
+      } catch (err) {
+        openManualSaveModal();
+      }
+    }
+
+    async function handleSharePNG() {
+      try {
+        const blob = await canvasToPngBlob();
+        const file = new File([blob], getFileName(), { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: '厭世紅布條圖卡',
+            text: '我剛剛做了一張超中肯的厭世圖卡 😂'
+          });
+          showToast('🎉 已開啟分享選單');
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+      openManualSaveModal();
+    }
+
+    function openManualSaveModal() {
+      modalSaveImg.src = canvas.toDataURL('image/png');
+      saveModal.classList.add('open');
+    }
+
+    // 啟動程式
+    initUI();
+  </script>
+</body>
+</html>
