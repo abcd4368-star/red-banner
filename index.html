@@ -40,56 +40,6 @@
       padding: 14px 14px 128px;
     }
 
-    /* 0. App 內建瀏覽器提示條（LINE / FB / IG / Threads 自動顯示） */
-    .inapp-banner {
-      display: none;
-      background: linear-gradient(135deg, #451a03, #7c2d12);
-      border: 1px solid #f59e0b;
-      border-radius: 14px;
-      padding: 11px 12px;
-      margin-bottom: 12px;
-      font-size: 12.5px;
-      color: #fef3c7;
-    }
-
-    .inapp-banner.show {
-      display: block;
-    }
-
-    .inapp-title {
-      font-weight: 800;
-      margin-bottom: 5px;
-      color: #fde68a;
-    }
-
-    .inapp-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      margin-top: 8px;
-    }
-
-    .inapp-btn {
-      background: rgba(255,255,255,0.16);
-      color: #fff;
-      border: 1px solid rgba(254, 240, 138, 0.45);
-      border-radius: 9px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .inapp-btn.primary {
-      background: #facc15;
-      color: #111318;
-      border-color: #facc15;
-    }
-
     /* 1. 標題列 */
     .header {
       display: flex;
@@ -694,7 +644,7 @@
       padding: 2px 6px;
     }
 
-    /* 彈窗：手動存圖 / 內建瀏覽器救援 */
+    /* 彈窗：手動存圖 / 內建瀏覽器按下載才跳提醒 */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -773,18 +723,18 @@
       background: #232732;
       border: 1px solid #3f4659;
       border-radius: 12px;
-      padding: 10px;
+      padding: 11px;
       margin-bottom: 12px;
-      font-size: 12px;
+      font-size: 12.5px;
       color: #e5e7eb;
-      line-height: 1.5;
+      line-height: 1.55;
     }
 
     .modal-rescue-btns {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin-top: 8px;
+      margin-top: 9px;
     }
 
     .modal-btn {
@@ -890,18 +840,7 @@
 </head>
 <body>
   <div class="app-wrap">
-    <!-- 0. App 內建瀏覽器（LINE / FB / IG / 脆）專屬提示 -->
-    <div id="inAppBanner" class="inapp-banner">
-      <div class="inapp-title">⚠️ 偵測到您正在用 App 內建瀏覽器（LINE / FB / IG）</div>
-      <div>內建瀏覽器會封鎖直接存圖。請點右下角 <strong>⋮</strong> 選「以 Chrome / 外部瀏覽器開啟」，或點下方「純圖截圖」直接截圖最方便！</div>
-      <div class="inapp-actions">
-        <button id="btnBannerExternal" class="inapp-btn primary" type="button">🚀 跳轉外部瀏覽器</button>
-        <button id="btnBannerPure" class="inapp-btn" type="button">📸 純圖直接截圖</button>
-        <button id="btnBannerCopy" class="inapp-btn" type="button">📋 複製網址</button>
-      </div>
-    </div>
-
-    <!-- 1. 頂部標題列 -->
+    <!-- 1. 頂部標題列（乾淨無警告框） -->
     <header class="header">
       <div class="brand">
         <div class="brand-icon">厭</div>
@@ -925,7 +864,7 @@
         <canvas id="previewCanvas" width="1080" height="1080"></canvas>
         <img id="previewSaveOverlay" alt="長按存圖" />
       </div>
-      <div id="previewTipText" class="preview-tip">💡 用 Chrome 開啟可一鍵「下載 PNG」或長按圖片存進相簿</div>
+      <div class="preview-tip">💡 可直接按下方「下載 PNG」，或按右上角「純圖模式」截圖</div>
 
       <!-- 【全頁唯一一組】字體大小微調 -->
       <div class="font-card">
@@ -1032,7 +971,7 @@
     </div>
   </div>
 
-  <!-- 手動存圖 / 內建瀏覽器救援彈窗 -->
+  <!-- 手動存圖 / 內建瀏覽器按下載才跳提醒 -->
   <div id="saveModal" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-head">
@@ -1044,10 +983,10 @@
       </div>
       <div id="modalHintText" class="modal-hint">👆 手指長按圖片 → 點選「下載圖片 / 儲存影像」</div>
       <div class="modal-rescue-box">
-        <div>📱 <strong>如果是在 LINE / FB / IG 裡面按不動圖片：</strong>因為 App 內建瀏覽器鎖住了存圖功能，直接點下方進「純圖模式截圖」或切到 Chrome 就能一鍵下載！</div>
+        <div id="modalRescueDesc">📱 <strong>無法直接下載或長按沒反應？</strong>點右上角 <strong>⋯</strong>（LINE 為右下角 <strong>⋮</strong>）選「以 Chrome / 外部瀏覽器開啟」，或直接點下方進「純圖模式」截圖最方便！</div>
         <div class="modal-rescue-btns">
           <button id="btnModalPure" class="modal-btn highlight" type="button">📸 純圖直接截圖</button>
-          <button id="btnModalExternal" class="modal-btn" type="button">🌐 用外部瀏覽器開啟</button>
+          <button id="btnModalExternal" class="modal-btn" type="button">📋 複製網址用 Chrome 開</button>
         </div>
       </div>
       <div id="modalPromoContainer"></div>
@@ -1163,7 +1102,7 @@
     ];
 
     /* =====================================================================
-     * 內建瀏覽器環境偵測（LINE / FB / IG / Threads）
+     * 內建瀏覽器環境偵測（只在按下載時才使用，進頁不干擾版面）
      * ===================================================================== */
     const ua = navigator.userAgent || '';
     const isLineBrowser = /Line\//i.test(ua);
@@ -1206,11 +1145,11 @@
     const modalSaveImg = document.getElementById('modalSaveImg');
     const modalTitleText = document.getElementById('modalTitleText');
     const modalHintText = document.getElementById('modalHintText');
+    const modalRescueDesc = document.getElementById('modalRescueDesc');
+    const btnModalExternal = document.getElementById('btnModalExternal');
     const pureOverlay = document.getElementById('pureOverlay');
     const pureImg = document.getElementById('pureImg');
     const toastEl = document.getElementById('toast');
-    const inAppBanner = document.getElementById('inAppBanner');
-    const previewTipText = document.getElementById('previewTipText');
 
     let overlaySyncTimer = null;
     let toastTimer = null;
@@ -1228,7 +1167,7 @@
         location.href = cleanUrl + '?openExternalBrowser=1';
         return;
       }
-      copySiteUrl('已複製網址！請貼到 Chrome / Safari 開啟即可一鍵存圖');
+      copySiteUrl('📋 已複製網址！請貼到 Chrome / Safari 開啟即可一鍵存圖');
     }
 
     function copySiteUrl(successMsg) {
@@ -1253,7 +1192,7 @@
         document.execCommand('copy');
         showToast(successMsg || '📋 已複製網址！請用 Chrome 開啟');
       } catch (e) {
-        showToast('請點右下角 ⋮ 選擇「以 Chrome 開啟」');
+        showToast('請點右上角 ⋯ 選擇「以 Chrome 開啟」');
       }
       document.body.removeChild(ta);
     }
@@ -1271,19 +1210,14 @@
       mainTextInput.value = state.mainText;
       subTextInput.value = state.subText;
 
-      // 若偵測到 LINE / FB / IG / Threads 內建瀏覽器，顯示貼心提示條
-      if (isInAppBrowser) {
-        inAppBanner.classList.add('show');
-        previewTipText.textContent = '⚠️ LINE / FB 內建瀏覽器無法直接下載，請點右下角 ⋮ 用 Chrome 開啟或進「純圖模式」截圖';
-        if (!isLineBrowser) {
-          document.getElementById('btnBannerExternal').textContent = '📋 複製網址用 Chrome 開';
-          document.getElementById('btnModalExternal').textContent = '📋 複製網址貼到 Chrome';
-        }
+      // 依環境調整彈窗內的跳轉按鈕文字（只有 LINE 支援參數自動跳轉）
+      if (isLineBrowser) {
+        btnModalExternal.textContent = '🚀 跳轉外部瀏覽器';
+        modalRescueDesc.innerHTML = '📱 <strong>LINE 內建瀏覽器會封鎖存圖：</strong>請直接點下方「跳轉外部瀏覽器」改用 Chrome 開啟，或點「純圖直接截圖」！';
+      } else {
+        btnModalExternal.textContent = '📋 複製網址用 Chrome 開';
+        modalRescueDesc.innerHTML = '📱 <strong>App 內建瀏覽器無法直接存圖：</strong>請點右上角 <strong>⋯</strong> 選「在瀏覽器中開啟」，或直接點下方進「純圖模式」截圖最方便！';
       }
-
-      document.getElementById('btnBannerExternal').addEventListener('click', openExternalBrowser);
-      document.getElementById('btnBannerPure').addEventListener('click', openPureMode);
-      document.getElementById('btnBannerCopy').addEventListener('click', () => copySiteUrl());
 
       // 版型按鈕
       templateGrid.innerHTML = '';
@@ -1406,7 +1340,7 @@
       // 下載 / 分享 / 手動存圖 / 純圖模式
       document.getElementById('btnDownload').addEventListener('click', handleDownloadPNG);
       document.getElementById('btnShare').addEventListener('click', handleSharePNG);
-      document.getElementById('btnOpenManual').addEventListener('click', () => openManualSaveModal(false));
+      document.getElementById('btnOpenManual').addEventListener('click', () => openManualSaveModal(isInAppBrowser));
       document.getElementById('btnCloseModal').addEventListener('click', () => saveModal.classList.remove('open'));
       saveModal.addEventListener('click', e => { if (e.target === saveModal) saveModal.classList.remove('open'); });
 
@@ -1414,7 +1348,7 @@
         saveModal.classList.remove('open');
         openPureMode();
       });
-      document.getElementById('btnModalExternal').addEventListener('click', openExternalBrowser);
+      btnModalExternal.addEventListener('click', openExternalBrowser);
 
       document.getElementById('btnPureMode').addEventListener('click', openPureMode);
       pureImg.addEventListener('click', () => pureOverlay.classList.toggle('clean-shot'));
@@ -2216,7 +2150,7 @@
     }
 
     /* =====================================================================
-     * 手機 Chrome 穩定下載 PNG & 內建瀏覽器智慧分流
+     * 手機 Chrome 穩定下載 PNG & 內建瀏覽器按下載時才跳提醒
      * ===================================================================== */
     function getFileName() {
       const now = new Date();
@@ -2246,7 +2180,7 @@
     }
 
     async function handleDownloadPNG() {
-      // 若在 LINE / FB / IG 內建瀏覽器，不觸發會報錯的 blob 下載，直接引導純圖截圖或外部瀏覽器
+      // 在 LINE / FB / IG / Threads 內建瀏覽器點下載時，才跳出存圖提醒彈窗
       if (isInAppBrowser) {
         openManualSaveModal(true);
         return;
@@ -2290,8 +2224,8 @@
     function openManualSaveModal(fromInApp) {
       modalSaveImg.src = canvas.toDataURL('image/png');
       if (fromInApp) {
-        modalTitleText.textContent = 'App 內建瀏覽器存圖方式';
-        modalHintText.textContent = 'LINE / FB 內建瀏覽器鎖住下載，請點下方「純圖直接截圖」或切換 Chrome 存圖 👇';
+        modalTitleText.textContent = 'App 內建瀏覽器存圖提醒';
+        modalHintText.textContent = '目前在 App 內建瀏覽器，請點下方「純圖直接截圖」或改用 Chrome 下載 👇';
       } else {
         modalTitleText.textContent = '長按下方圖片儲存到相簿';
         modalHintText.textContent = '👆 手指長按圖片 → 點選「下載圖片 / 儲存影像」';
