@@ -40,6 +40,56 @@
       padding: 14px 14px 128px;
     }
 
+    /* 0. App 內建瀏覽器提示條（LINE / FB / IG / Threads 自動顯示） */
+    .inapp-banner {
+      display: none;
+      background: linear-gradient(135deg, #451a03, #7c2d12);
+      border: 1px solid #f59e0b;
+      border-radius: 14px;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      color: #fef3c7;
+    }
+
+    .inapp-banner.show {
+      display: block;
+    }
+
+    .inapp-title {
+      font-weight: 800;
+      margin-bottom: 5px;
+      color: #fde68a;
+    }
+
+    .inapp-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .inapp-btn {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border: 1px solid rgba(254, 240, 138, 0.45);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .inapp-btn.primary {
+      background: #facc15;
+      color: #111318;
+      border-color: #facc15;
+    }
+
     /* 1. 標題列 */
     .header {
       display: flex;
@@ -644,11 +694,11 @@
       padding: 2px 6px;
     }
 
-    /* 彈窗：手動長按存圖 */
+    /* 彈窗：手動存圖 / 內建瀏覽器救援 */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.82);
+      background: rgba(0, 0, 0, 0.84);
       z-index: 100;
       display: none;
       align-items: center;
@@ -715,10 +765,48 @@
       font-size: 13px;
       color: #fde68a;
       font-weight: 700;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
+      line-height: 1.5;
     }
 
-    /* 純圖模式 */
+    .modal-rescue-box {
+      background: #232732;
+      border: 1px solid #3f4659;
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: #e5e7eb;
+      line-height: 1.5;
+    }
+
+    .modal-rescue-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .modal-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .modal-btn.highlight {
+      background: var(--accent);
+      color: #111318;
+      border-color: var(--accent);
+    }
+
+    /* 純圖截圖模式（點圖片可隱藏/顯示底部按鈕，截圖零干擾） */
     .pure-overlay {
       position: fixed;
       inset: 0;
@@ -728,7 +816,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 12px;
     }
 
     .pure-overlay.open {
@@ -737,17 +825,30 @@
 
     #pureImg {
       max-width: 100%;
-      max-height: 82vh;
+      max-height: 85vh;
       object-fit: contain;
-      border-radius: 6px;
+      border-radius: 4px;
       -webkit-touch-callout: default;
+      cursor: pointer;
     }
 
     .pure-bar {
-      margin-top: 16px;
+      margin-top: 14px;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
+      transition: opacity 0.2s ease;
+    }
+
+    .pure-overlay.clean-shot .pure-bar {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .pure-tip {
+      font-size: 12px;
+      color: #cbd5e1;
     }
 
     .pure-close-btn {
@@ -755,7 +856,7 @@
       color: #fff;
       border: 1px solid rgba(255,255,255,0.3);
       border-radius: 999px;
-      padding: 9px 20px;
+      padding: 9px 22px;
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
@@ -789,6 +890,17 @@
 </head>
 <body>
   <div class="app-wrap">
+    <!-- 0. App 內建瀏覽器（LINE / FB / IG / 脆）專屬提示 -->
+    <div id="inAppBanner" class="inapp-banner">
+      <div class="inapp-title">⚠️ 偵測到您正在用 App 內建瀏覽器（LINE / FB / IG）</div>
+      <div>內建瀏覽器會封鎖直接存圖。請點右下角 <strong>⋮</strong> 選「以 Chrome / 外部瀏覽器開啟」，或點下方「純圖截圖」直接截圖最方便！</div>
+      <div class="inapp-actions">
+        <button id="btnBannerExternal" class="inapp-btn primary" type="button">🚀 跳轉外部瀏覽器</button>
+        <button id="btnBannerPure" class="inapp-btn" type="button">📸 純圖直接截圖</button>
+        <button id="btnBannerCopy" class="inapp-btn" type="button">📋 複製網址</button>
+      </div>
+    </div>
+
     <!-- 1. 頂部標題列 -->
     <header class="header">
       <div class="brand">
@@ -813,7 +925,7 @@
         <canvas id="previewCanvas" width="1080" height="1080"></canvas>
         <img id="previewSaveOverlay" alt="長按存圖" />
       </div>
-      <div class="preview-tip">💡 手機 Chrome 可直接按下方「下載 PNG」，或長按圖片存進相簿</div>
+      <div id="previewTipText" class="preview-tip">💡 用 Chrome 開啟可一鍵「下載 PNG」或長按圖片存進相簿</div>
 
       <!-- 【全頁唯一一組】字體大小微調 -->
       <div class="font-card">
@@ -874,7 +986,7 @@
       </div>
       <div id="stampGrid" class="chip-wrap"></div>
 
-      <div class="pos-label">印章位置（預設自動避開文字不重疊）</div>
+      <div class="pos-label">印章位置（預設自動避開文字與扣環不重疊）</div>
       <div id="stampPosGrid" class="pos-grid">
         <button class="pos-btn active" type="button" data-pos="auto">自動避字</button>
         <button class="pos-btn" type="button" data-pos="br">右下</button>
@@ -915,22 +1027,29 @@
         <button id="btnShare" class="btn-share" type="button">📤 分享 / 存圖</button>
       </div>
       <div class="manual-link-row">
-        <button id="btnOpenManual" class="btn-manual-link" type="button">沒跳出下載？點此手動長按存圖</button>
+        <button id="btnOpenManual" class="btn-manual-link" type="button">沒跳出下載？點此長按存圖 / 截圖模式</button>
       </div>
     </div>
   </div>
 
-  <!-- 手動長按存圖彈窗 -->
+  <!-- 手動存圖 / 內建瀏覽器救援彈窗 -->
   <div id="saveModal" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-head">
-        <span class="modal-title">長按下方圖片儲存到相簿</span>
+        <span id="modalTitleText" class="modal-title">長按下方圖片儲存到相簿</span>
         <button id="btnCloseModal" class="modal-close" type="button">關閉</button>
       </div>
       <div class="modal-img-wrap">
         <img id="modalSaveImg" alt="高畫質厭世圖卡" />
       </div>
-      <div class="modal-hint">👆 手指長按圖片 → 點選「下載圖片 / 儲存影像」</div>
+      <div id="modalHintText" class="modal-hint">👆 手指長按圖片 → 點選「下載圖片 / 儲存影像」</div>
+      <div class="modal-rescue-box">
+        <div>📱 <strong>如果是在 LINE / FB / IG 裡面按不動圖片：</strong>因為 App 內建瀏覽器鎖住了存圖功能，直接點下方進「純圖模式截圖」或切到 Chrome 就能一鍵下載！</div>
+        <div class="modal-rescue-btns">
+          <button id="btnModalPure" class="modal-btn highlight" type="button">📸 純圖直接截圖</button>
+          <button id="btnModalExternal" class="modal-btn" type="button">🌐 用外部瀏覽器開啟</button>
+        </div>
+      </div>
       <div id="modalPromoContainer"></div>
     </div>
   </div>
@@ -939,6 +1058,7 @@
   <div id="pureOverlay" class="pure-overlay">
     <img id="pureImg" alt="純圖模式預覽" />
     <div class="pure-bar">
+      <div class="pure-tip">💡 點一下圖片可隱藏/顯示按鈕，方便直接截圖</div>
       <button id="btnClosePure" class="pure-close-btn" type="button">✕ 關閉純圖模式</button>
     </div>
   </div>
@@ -984,19 +1104,6 @@
         bg: 'linear-gradient(135deg, #0c4a6e, #1e3a8a)',
         borderColor: '#38bdf8'
       }
-      /* 擴充範例（取消註解並填入網址即可啟用）：
-      ,{
-        id: 'shopee',
-        tabLabel: '🛒 紓壓小物',
-        badge: '🛒 蝦皮好物推薦',
-        title: '辦公室摸魚紓壓神器',
-        desc: '擺在桌上提醒自己深呼吸，忍一時風平浪靜。',
-        cta: '前往蝦皮看看 →',
-        url: 'https://s.shopee.tw/你的連結',
-        bg: 'linear-gradient(135deg, #7c2d12, #ea580c)',
-        borderColor: '#fb923c'
-      }
-      */
     ];
 
     /* =====================================================================
@@ -1056,6 +1163,13 @@
     ];
 
     /* =====================================================================
+     * 內建瀏覽器環境偵測（LINE / FB / IG / Threads）
+     * ===================================================================== */
+    const ua = navigator.userAgent || '';
+    const isLineBrowser = /Line\//i.test(ua);
+    const isInAppBrowser = /Line\/|FBAN|FBAV|FB_IAB|Instagram|Barcelona|Threads/i.test(ua);
+
+    /* =====================================================================
      * 應用程式狀態
      * ===================================================================== */
     const state = {
@@ -1090,9 +1204,13 @@
     const modalPromoContainer = document.getElementById('modalPromoContainer');
     const saveModal = document.getElementById('saveModal');
     const modalSaveImg = document.getElementById('modalSaveImg');
+    const modalTitleText = document.getElementById('modalTitleText');
+    const modalHintText = document.getElementById('modalHintText');
     const pureOverlay = document.getElementById('pureOverlay');
     const pureImg = document.getElementById('pureImg');
     const toastEl = document.getElementById('toast');
+    const inAppBanner = document.getElementById('inAppBanner');
+    const previewTipText = document.getElementById('previewTipText');
 
     let overlaySyncTimer = null;
     let toastTimer = null;
@@ -1101,7 +1219,49 @@
       toastEl.textContent = msg;
       toastEl.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+    }
+
+    function openExternalBrowser() {
+      const cleanUrl = location.origin + location.pathname;
+      if (isLineBrowser) {
+        location.href = cleanUrl + '?openExternalBrowser=1';
+        return;
+      }
+      copySiteUrl('已複製網址！請貼到 Chrome / Safari 開啟即可一鍵存圖');
+    }
+
+    function copySiteUrl(successMsg) {
+      const cleanUrl = location.origin + location.pathname;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(cleanUrl)
+          .then(() => showToast(successMsg || '📋 已複製網址！請用 Chrome 開啟'))
+          .catch(() => fallbackCopy(cleanUrl, successMsg));
+      } else {
+        fallbackCopy(cleanUrl, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg || '📋 已複製網址！請用 Chrome 開啟');
+      } catch (e) {
+        showToast('請點右下角 ⋮ 選擇「以 Chrome 開啟」');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function openPureMode() {
+      pureImg.src = canvas.toDataURL('image/png');
+      pureOverlay.classList.remove('clean-shot');
+      pureOverlay.classList.add('open');
     }
 
     /* =====================================================================
@@ -1110,6 +1270,20 @@
     function initUI() {
       mainTextInput.value = state.mainText;
       subTextInput.value = state.subText;
+
+      // 若偵測到 LINE / FB / IG / Threads 內建瀏覽器，顯示貼心提示條
+      if (isInAppBrowser) {
+        inAppBanner.classList.add('show');
+        previewTipText.textContent = '⚠️ LINE / FB 內建瀏覽器無法直接下載，請點右下角 ⋮ 用 Chrome 開啟或進「純圖模式」截圖';
+        if (!isLineBrowser) {
+          document.getElementById('btnBannerExternal').textContent = '📋 複製網址用 Chrome 開';
+          document.getElementById('btnModalExternal').textContent = '📋 複製網址貼到 Chrome';
+        }
+      }
+
+      document.getElementById('btnBannerExternal').addEventListener('click', openExternalBrowser);
+      document.getElementById('btnBannerPure').addEventListener('click', openPureMode);
+      document.getElementById('btnBannerCopy').addEventListener('click', () => copySiteUrl());
 
       // 版型按鈕
       templateGrid.innerHTML = '';
@@ -1170,7 +1344,6 @@
         state.subText = QUOTES[idx].sub;
         mainTextInput.value = state.mainText;
         subTextInput.value = state.subText;
-        // 同步輪換分潤卡增加曝光
         state.promoIndex = (state.promoIndex + 1) % PROMO_LIST.length;
         renderPromo();
         renderCanvas();
@@ -1200,7 +1373,7 @@
         renderCanvas();
       });
 
-      // 【唯一一組】字體大小微調（60fps 即時重繪）
+      // 【唯一一組】字體大小微調
       function setFontScale(val) {
         const clamped = Math.max(55, Math.min(160, Math.round(val / 5) * 5));
         state.fontScale = clamped;
@@ -1233,14 +1406,18 @@
       // 下載 / 分享 / 手動存圖 / 純圖模式
       document.getElementById('btnDownload').addEventListener('click', handleDownloadPNG);
       document.getElementById('btnShare').addEventListener('click', handleSharePNG);
-      document.getElementById('btnOpenManual').addEventListener('click', openManualSaveModal);
+      document.getElementById('btnOpenManual').addEventListener('click', () => openManualSaveModal(false));
       document.getElementById('btnCloseModal').addEventListener('click', () => saveModal.classList.remove('open'));
       saveModal.addEventListener('click', e => { if (e.target === saveModal) saveModal.classList.remove('open'); });
 
-      document.getElementById('btnPureMode').addEventListener('click', () => {
-        pureImg.src = canvas.toDataURL('image/png');
-        pureOverlay.classList.add('open');
+      document.getElementById('btnModalPure').addEventListener('click', () => {
+        saveModal.classList.remove('open');
+        openPureMode();
       });
+      document.getElementById('btnModalExternal').addEventListener('click', openExternalBrowser);
+
+      document.getElementById('btnPureMode').addEventListener('click', openPureMode);
+      pureImg.addEventListener('click', () => pureOverlay.classList.toggle('clean-shot'));
       document.getElementById('btnClosePure').addEventListener('click', () => pureOverlay.classList.remove('open'));
 
       renderPromo();
@@ -1281,7 +1458,7 @@
     }
 
     /* =====================================================================
-     * 工具函式：文字折行、重疊偵測、確定性雜訊（避免拖曳滑桿時閃爍）
+     * 工具函式
      * ===================================================================== */
     function seededRand(seed) {
       let s = seed % 2147483647;
@@ -1334,7 +1511,7 @@
     }
 
     /* =====================================================================
-     * 核心 Canvas 繪製引擎（含精準字體縮放 + 智慧避字印章）
+     * 核心 Canvas 繪製引擎（含精準字體縮放 + 智慧避字與避扣環印章）
      * ===================================================================== */
     function renderCanvas() {
       const dim = RATIOS[state.ratio];
@@ -1353,7 +1530,6 @@
 
       let layoutConfig = null;
 
-      // 1. 繪製各版型背景並取得排版區域設定
       if (state.template === 'banner') {
         layoutConfig = drawBgBanner(ctx, W, H, minDim);
       } else if (state.template === 'elder') {
@@ -1368,7 +1544,10 @@
         layoutConfig = drawBgDiagnosis(ctx, W, H, minDim);
       }
 
-      // 2. 計算主標語與落款字級（明確反映滑桿縮放，只在真正超出安全高度時才溫和保護）
+      if (layoutConfig.extraOccupied) {
+        layoutConfig.extraOccupied.forEach(box => occupiedBoxes.push(box));
+      }
+
       const fontFamily = layoutConfig.fontFamily || '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
       const fontWeight = layoutConfig.fontWeight || '900';
       const baseMainPx = Math.round(minDim * layoutConfig.baseMainRatio * scaleFactor);
@@ -1379,7 +1558,6 @@
       let mainLines = [];
       let lineHeight = 1.28;
 
-      // 僅在真的會超出安全區域高度時溫和縮小，不影響一般縮放手感
       for (let i = 0; i < 16; i++) {
         ctx.font = `${fontWeight} ${mainPx}px ${fontFamily}`;
         mainLines = wrapTextLines(ctx, state.mainText, area.w);
@@ -1388,7 +1566,6 @@
         mainPx = Math.round(mainPx * 0.92);
       }
 
-      // 計算落款行
       let subPx = Math.max(22, Math.min(baseSubPx, Math.round(mainPx * 0.52)));
       ctx.font = `700 ${subPx}px ${fontFamily}`;
       const subLines = state.subText.trim() ? wrapTextLines(ctx, state.subText.trim(), area.w) : [];
@@ -1397,13 +1574,11 @@
       const subBlockH = subLines.length * subPx * 1.35;
       const combinedH = mainBlockH + subGap + subBlockH;
 
-      // 垂直置中於安全區
       let startY = area.y + (area.h - combinedH) / 2;
       if (layoutConfig.alignTop) {
         startY = area.y + Math.min(36, Math.max(10, (area.h - combinedH) * 0.25));
       }
 
-      // 3. 繪製主標語並紀錄實際佔位框（供印章避字）
       ctx.save();
       ctx.font = `${fontWeight} ${mainPx}px ${fontFamily}`;
       ctx.textAlign = layoutConfig.align || 'center';
@@ -1436,7 +1611,6 @@
       });
       ctx.restore();
 
-      // 4. 繪製落款／副標並紀錄佔位框
       if (subLines.length) {
         ctx.save();
         ctx.font = `700 ${subPx}px ${fontFamily}`;
@@ -1469,7 +1643,6 @@
         ctx.restore();
       }
 
-      // 5. 繪製角落浮水印並紀錄佔位框
       if (state.showWatermark && state.watermarkText.trim()) {
         const wmText = state.watermarkText.trim();
         const wmPx = Math.round(minDim * 0.028);
@@ -1487,12 +1660,10 @@
         occupiedBoxes.push({ x: wmX - 8, y: wmY - wmPx - 8, w: wmW + 16, h: wmPx + 16 });
       }
 
-      // 6. 智慧避字繪製復古紅印章
       if (state.stamp && state.stamp !== '不蓋章') {
         drawSmartStamp(ctx, W, H, minDim, layoutConfig, occupiedBoxes);
       }
 
-      // 7. 防抖更新透明長按存圖層（保持滑桿 60fps 絲滑不卡）
       clearTimeout(overlaySyncTimer);
       overlaySyncTimer = setTimeout(() => {
         try {
@@ -1501,7 +1672,7 @@
       }, 160);
     }
 
-    /* ---------- 版型 1：喜慶紅布條 ---------- */
+    /* ---------- 版型 1：喜慶紅布條（已避開四角扣環與浮水印） ---------- */
     function drawBgBanner(c, W, H, minDim) {
       const grad = c.createLinearGradient(0, 0, W, H);
       grad.addColorStop(0, '#c81e1e');
@@ -1510,7 +1681,6 @@
       c.fillStyle = grad;
       c.fillRect(0, 0, W, H);
 
-      // 布料摺痕光影
       for (let i = 0; i < 7; i++) {
         const x = (W / 7) * i;
         const fold = c.createLinearGradient(x, 0, x + W / 7, 0);
@@ -1521,24 +1691,22 @@
         c.fillRect(x, 0, W / 7, H);
       }
 
-      // 金色上下飾條
       const trimH = Math.round(minDim * 0.022);
       const padY = Math.round(H * 0.055);
       c.fillStyle = '#facc15';
       c.fillRect(0, padY, W, trimH);
       c.fillRect(0, H - padY - trimH, W, trimH);
 
-      // 四角雞眼扣環與白繩
-      const margin = Math.round(minDim * 0.065);
-      const ringR = Math.round(minDim * 0.024);
+      const margin = Math.round(minDim * 0.062);
+      const ringR = Math.round(minDim * 0.023);
       const corners = [
         [margin, padY + trimH + margin * 0.65, -1, -1],
         [W - margin, padY + trimH + margin * 0.65, 1, -1],
         [margin, H - padY - trimH - margin * 0.65, -1, 1],
         [W - margin, H - padY - trimH - margin * 0.65, 1, 1]
       ];
+      const ringBoxes = [];
       corners.forEach(([cx, cy, dx, dy]) => {
-        // 白繩
         c.save();
         c.strokeStyle = '#f1f5f9';
         c.lineWidth = Math.max(5, Math.round(minDim * 0.01));
@@ -1546,7 +1714,6 @@
         c.moveTo(cx, cy);
         c.lineTo(cx + dx * margin * 1.4, cy + dy * margin * 0.9);
         c.stroke();
-        // 金屬外環
         c.beginPath();
         c.arc(cx, cy, ringR, 0, Math.PI * 2);
         c.fillStyle = '#d1d5db';
@@ -1554,12 +1721,13 @@
         c.lineWidth = 3;
         c.strokeStyle = '#4b5563';
         c.stroke();
-        // 內孔
         c.beginPath();
         c.arc(cx, cy, ringR * 0.48, 0, Math.PI * 2);
         c.fillStyle = '#450a0a';
         c.fill();
         c.restore();
+
+        ringBoxes.push({ x: cx - ringR * 1.8, y: cy - ringR * 1.8, w: ringR * 3.6, h: ringR * 3.6 });
       });
 
       const safePadX = Math.round(W * 0.1);
@@ -1574,11 +1742,12 @@
         mainShadow: { color: 'rgba(0,0,0,0.45)', blur: 10, oy: 6 },
         subColor: '#ffffff',
         subStroke: '#7f1d1d',
-        wmColor: 'rgba(254, 240, 138, 0.78)',
-        wmPos: { x: Math.round(W * 0.05), y: H - padY - trimH - 14 },
-        stampMarginX: Math.round(W * 0.07),
+        wmColor: 'rgba(254, 240, 138, 0.82)',
+        wmPos: { x: margin + ringR + Math.round(minDim * 0.032), y: H - padY - trimH - 18 },
+        stampMarginX: margin + ringR + Math.round(minDim * 0.032),
         stampMarginTop: padY + trimH + 22,
-        stampMarginBottom: padY + trimH + 22
+        stampMarginBottom: padY + trimH + 22,
+        extraOccupied: ringBoxes
       };
     }
 
@@ -1592,7 +1761,6 @@
       c.fillStyle = sky;
       c.fillRect(0, 0, W, H);
 
-      // 日出大太陽與光芒
       const sunX = W * 0.5;
       const sunY = H * 0.32;
       const sunGrad = c.createRadialGradient(sunX, sunY, minDim * 0.04, sunX, sunY, minDim * 0.42);
@@ -1604,7 +1772,6 @@
       c.arc(sunX, sunY, minDim * 0.42, 0, Math.PI * 2);
       c.fill();
 
-      // 底部池水波光
       const waterY = H * 0.72;
       const waterGrad = c.createLinearGradient(0, waterY, 0, H);
       waterGrad.addColorStop(0, 'rgba(16, 185, 129, 0.7)');
@@ -1612,7 +1779,6 @@
       c.fillStyle = waterGrad;
       c.fillRect(0, waterY, W, H - waterY);
 
-      // 荷葉（左右兩側）
       function drawLeaf(cx, cy, rx, ry) {
         c.save();
         c.fillStyle = '#047857';
@@ -1629,7 +1795,6 @@
       drawLeaf(W * 0.18, H * 0.88, minDim * 0.19, minDim * 0.075);
       drawLeaf(W * 0.82, H * 0.9, minDim * 0.21, minDim * 0.08);
 
-      // 粉紅蓮花（左下與右下）
       function drawLotus(cx, cy, r) {
         c.save();
         const petals = [-0.85, -0.45, 0, 0.45, 0.85];
@@ -1654,7 +1819,6 @@
       drawLotus(W * 0.18, H * 0.86, minDim * 0.13);
       drawLotus(W * 0.83, H * 0.88, minDim * 0.12);
 
-      // 頂部問候小標籤
       const tagPx = Math.round(minDim * 0.036);
       c.save();
       c.font = `900 ${tagPx}px "Noto Sans TC", sans-serif`;
@@ -1690,13 +1854,11 @@
       c.fillStyle = grad;
       c.fillRect(0, 0, W, H);
 
-      // 細緻極簡金框
       const pad = Math.round(minDim * 0.05);
       c.strokeStyle = 'rgba(251, 191, 36, 0.35)';
       c.lineWidth = 3;
       c.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
 
-      // 頂部月亮與時間點綴
       c.fillStyle = 'rgba(251, 191, 36, 0.78)';
       c.font = `700 ${Math.round(minDim * 0.028)}px "Noto Sans TC", sans-serif`;
       c.textAlign = 'center';
@@ -1744,13 +1906,11 @@
       drawHazardStrip(0);
       drawHazardStrip(H - stripeH);
 
-      // 內黑粗框
       const pad = Math.round(minDim * 0.036);
       c.strokeStyle = '#111827';
       c.lineWidth = Math.max(6, Math.round(minDim * 0.01));
       c.strokeRect(pad, stripeH + pad * 0.6, W - pad * 2, H - stripeH * 2 - pad * 1.2);
 
-      // 上方警告三角形圖示
       const triY = stripeH + pad * 0.6 + Math.round(minDim * 0.03);
       const triH = Math.round(minDim * 0.11);
       c.save();
@@ -1792,7 +1952,6 @@
       c.fillStyle = grad;
       c.fillRect(0, 0, W, H);
 
-      // 灑金金箔（確定性亂數不閃爍）
       const rand = seededRand(8848);
       for (let i = 0; i < 95; i++) {
         const fx = rand() * W;
@@ -1807,7 +1966,6 @@
         c.restore();
       }
 
-      // 雙層金邊框
       const p1 = Math.round(minDim * 0.042);
       const p2 = p1 + Math.round(minDim * 0.016);
       c.strokeStyle = 'rgba(253, 224, 71, 0.75)';
@@ -1841,14 +1999,12 @@
       const innerW = W - pad * 2;
       const innerH = H - pad * 2;
 
-      // 紙張外雙框
       c.strokeStyle = '#1e293b';
       c.lineWidth = 4;
       c.strokeRect(pad, pad, innerW, innerH);
       c.lineWidth = 1.5;
       c.strokeRect(pad + 8, pad + 8, innerW - 16, innerH - 16);
 
-      // 表頭標題
       const titleY = pad + Math.round(minDim * 0.08);
       c.fillStyle = '#0f172a';
       c.textAlign = 'center';
@@ -1866,7 +2022,6 @@
       c.textAlign = 'right';
       c.fillText(`開立日期：${dateStr}`, W - pad - 26, metaY);
 
-      // 分隔線
       const line1Y = metaY + Math.round(minDim * 0.032);
       c.strokeStyle = '#334155';
       c.lineWidth = 2.5;
@@ -1875,14 +2030,12 @@
       c.lineTo(W - pad - 18, line1Y);
       c.stroke();
 
-      // 診斷欄位標籤
       const labelY = line1Y + Math.round(minDim * 0.042);
       c.fillStyle = '#b91c1c';
       c.textAlign = 'left';
       c.font = `800 ${Math.round(minDim * 0.03)}px "Noto Sans TC", sans-serif`;
       c.fillText('【臨床確診結果與醫師囑言】', pad + 26, labelY);
 
-      // 底部專屬核定章區域分隔線
       const footerH = Math.round(minDim * 0.21);
       const footerTop = H - pad - 18 - footerH;
       c.strokeStyle = '#cbd5e1';
@@ -1892,7 +2045,6 @@
       c.lineTo(W - pad - 18, footerTop);
       c.stroke();
 
-      // 右下專屬核定章框
       const boxW = Math.round(minDim * 0.27);
       const boxH = footerH - 18;
       const boxX = W - pad - 26 - boxW;
@@ -1906,7 +2058,6 @@
       c.textAlign = 'center';
       c.fillText('主治醫師／核定章', boxX + boxW / 2, boxY + boxH - Math.round(minDim * 0.018));
 
-      // 左下處方備註
       c.textAlign = 'left';
       c.fillStyle = '#475569';
       c.font = `700 ${Math.round(minDim * 0.025)}px "Noto Sans TC", sans-serif`;
@@ -1969,7 +2120,6 @@
           cx = pos.x;
           cy = pos.y;
         } else {
-          // 依序嘗試正常尺寸與微縮尺寸，尋找完全零重疊（或重疊最小）的角落
           const sizesToTry = [stampSize, Math.round(stampSize * 0.82), Math.round(stampSize * 0.68)];
           let best = null;
 
@@ -1999,17 +2149,15 @@
         }
       }
 
-      // 繪製斑駁復古方形紅章（支援 2～4 字自動 2x2 排列）
       c.save();
       c.translate(cx, cy);
       c.rotate(-0.14);
 
       const half = stampSize / 2;
       const redInk = state.template === 'banner' || state.template === 'poster'
-        ? '#fef08a' // 紅底上改用淡金朱印提升辨識度
+        ? '#fef08a'
         : '#dc2626';
 
-      // 若是紅底，幫印章加微透暗底讓印文清晰不糊
       if (state.template === 'banner' || state.template === 'poster') {
         drawRoundRect(c, -half, -half, stampSize, stampSize, stampSize * 0.12);
         c.fillStyle = 'rgba(127, 29, 29, 0.72)';
@@ -2020,7 +2168,6 @@
         c.fill();
       }
 
-      // 外粗框與內細框
       c.strokeStyle = redInk;
       c.lineWidth = Math.max(4, Math.round(stampSize * 0.055));
       drawRoundRect(c, -half, -half, stampSize, stampSize, stampSize * 0.12);
@@ -2030,7 +2177,6 @@
       drawRoundRect(c, -half + stampSize * 0.08, -half + stampSize * 0.08, stampSize * 0.84, stampSize * 0.84, stampSize * 0.07);
       c.stroke();
 
-      // 印章文字（4字採 2x2，3字採上2下1，2字橫排）
       const chars = Array.from(state.stamp);
       c.fillStyle = redInk;
       c.textAlign = 'center';
@@ -2040,7 +2186,6 @@
         const chPx = Math.round(stampSize * 0.34);
         c.font = `900 ${chPx}px "Kaiti TC", "DFKai-SB", "Noto Serif TC", serif`;
         const off = stampSize * 0.21;
-        // 傳統右至左或易讀左至右（採用現代梗圖最直覺的左至右、上至下）
         c.fillText(chars[0], -off, -off * 0.92);
         c.fillText(chars[1],  off, -off * 0.92);
         c.fillText(chars[2], -off,  off * 0.96);
@@ -2058,7 +2203,6 @@
         c.fillText(state.stamp, 0, 2);
       }
 
-      // 細微斑駁顆粒（確定性亂數）
       const rand = seededRand(state.stamp.charCodeAt(0) * 131);
       c.globalCompositeOperation = 'source-atop';
       for (let i = 0; i < 24; i++) {
@@ -2072,7 +2216,7 @@
     }
 
     /* =====================================================================
-     * 手機 Chrome 穩定下載 PNG & 原生分享
+     * 手機 Chrome 穩定下載 PNG & 內建瀏覽器智慧分流
      * ===================================================================== */
     function getFileName() {
       const now = new Date();
@@ -2102,6 +2246,12 @@
     }
 
     async function handleDownloadPNG() {
+      // 若在 LINE / FB / IG 內建瀏覽器，不觸發會報錯的 blob 下載，直接引導純圖截圖或外部瀏覽器
+      if (isInAppBrowser) {
+        openManualSaveModal(true);
+        return;
+      }
+
       try {
         const blob = await canvasToPngBlob();
         const url = URL.createObjectURL(blob);
@@ -2114,7 +2264,7 @@
         setTimeout(() => URL.revokeObjectURL(url), 10000);
         showToast('✅ 已開始下載高畫質 PNG！');
       } catch (err) {
-        openManualSaveModal();
+        openManualSaveModal(false);
       }
     }
 
@@ -2134,15 +2284,21 @@
       } catch (err) {
         if (err && err.name === 'AbortError') return;
       }
-      openManualSaveModal();
+      openManualSaveModal(isInAppBrowser);
     }
 
-    function openManualSaveModal() {
+    function openManualSaveModal(fromInApp) {
       modalSaveImg.src = canvas.toDataURL('image/png');
+      if (fromInApp) {
+        modalTitleText.textContent = 'App 內建瀏覽器存圖方式';
+        modalHintText.textContent = 'LINE / FB 內建瀏覽器鎖住下載，請點下方「純圖直接截圖」或切換 Chrome 存圖 👇';
+      } else {
+        modalTitleText.textContent = '長按下方圖片儲存到相簿';
+        modalHintText.textContent = '👆 手指長按圖片 → 點選「下載圖片 / 儲存影像」';
+      }
       saveModal.classList.add('open');
     }
 
-    // 啟動程式
     initUI();
   </script>
 </body>
